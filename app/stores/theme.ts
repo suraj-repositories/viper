@@ -42,6 +42,10 @@ export const useThemeStore = defineStore('theme', () => {
     state.customAccentHex = hex
   }
 
+  function setNeutral(neutral: ThemePalette['neutral']) {
+    state.neutral = neutral
+  }
+
   function setColorMode(mode: ColorModePreference) {
     state.colorMode = mode
   }
@@ -77,6 +81,7 @@ export const useThemeStore = defineStore('theme', () => {
     activeAccentHex,
     setPalette,
     setCustomAccent,
+    setNeutral,
     setColorMode,
     setFont,
     setRadius,

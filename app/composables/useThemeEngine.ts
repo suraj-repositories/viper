@@ -80,10 +80,17 @@ export function useThemeEngine() {
     )
     root.dataset.density = store.density
     root.dataset.sidebar = store.sidebarStyle
+    root.dataset.neutral = store.neutral
   }
 
   function setPalette(paletteId: string) {
     store.setPalette(paletteId)
+    applyToDom()
+    persistLocal()
+  }
+
+  function setNeutral(neutral: (typeof THEME_PALETTES)[number]['neutral']) {
+    store.setNeutral(neutral)
     applyToDom()
     persistLocal()
   }
@@ -137,6 +144,7 @@ export function useThemeEngine() {
     colorMode,
     setPalette,
     setCustomAccent,
+    setNeutral,
     setColorMode,
     setFont,
     setRadius,
