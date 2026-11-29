@@ -1,9 +1,9 @@
 import { eq } from 'drizzle-orm'
-import { getDb } from '../../../db'
-import { userProfiles, users } from '../../../db/schema'
-import { AppError, defineSafeEventHandler } from '../../../utils/error-handler'
-import { sendSuccess } from '../../../utils/response'
-import { requireAuth } from '../../../utils/session'
+import { getDb } from '../../db'
+import { userProfiles, users } from '../../db/schema'
+import { AppError, defineSafeEventHandler } from '../../utils/error-handler'
+import { sendSuccess } from '../../utils/response'
+import { requireAuth } from '../../utils/session'
 
 export default defineSafeEventHandler(async (event) => {
   const session = await requireAuth(event)

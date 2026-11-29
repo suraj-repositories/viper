@@ -1,12 +1,12 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { emailSchema } from '#shared/schemas/common'
-import { getDb, withTransaction } from '../../../db'
-import { userProfiles, users } from '../../../db/schema'
-import { defineSafeEventHandler } from '../../../utils/error-handler'
-import { sendSuccess } from '../../../utils/response'
-import { requireAuth } from '../../../utils/session'
-import { readValidatedBodyWithZod } from '../../../utils/validation'
+import { getDb, withTransaction } from '../../db'
+import { userProfiles, users } from '../../db/schema'
+import { defineSafeEventHandler } from '../../utils/error-handler'
+import { sendSuccess } from '../../utils/response'
+import { requireAuth } from '../../utils/session'
+import { readValidatedBodyWithZod } from '../../utils/validation'
 
 const updateOwnProfileSchema = z.object({
   email: emailSchema.optional(),

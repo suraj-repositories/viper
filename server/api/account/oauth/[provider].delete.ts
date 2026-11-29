@@ -1,10 +1,10 @@
 import { and, eq } from 'drizzle-orm'
 import { getRouterParam } from 'h3'
-import { getDb } from '../../../../db'
-import { oauthAccounts } from '../../../../db/schema'
-import { AppError, defineSafeEventHandler } from '../../../../utils/error-handler'
-import { sendSuccess } from '../../../../utils/response'
-import { requireAuth } from '../../../../utils/session'
+import { getDb } from '../../../db'
+import { oauthAccounts } from '../../../db/schema'
+import { AppError, defineSafeEventHandler } from '../../../utils/error-handler'
+import { sendSuccess } from '../../../utils/response'
+import { requireAuth } from '../../../utils/session'
 
 export default defineSafeEventHandler(async (event) => {
   const session = await requireAuth(event)
