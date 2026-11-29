@@ -11,7 +11,7 @@ import { getValidatedQueryWithZod } from '../../utils/validation'
 export default defineSafeEventHandler(async (event) => {
   const session = await requireAuth(event)
   const query = getValidatedQueryWithZod(event, paginationSchema)
-  const { page, limit, offset, toMeta } = getPaginationOffset(query.page, query.limit)
+  const { limit, offset, toMeta } = getPaginationOffset(query.page, query.limit)
   const db = getDb()
 
   const [countResult] = await db

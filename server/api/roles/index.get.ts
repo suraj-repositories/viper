@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm'
+import { asc } from 'drizzle-orm'
 import { getDb } from '../../db'
 import { rolePermissions, roles, userRoles } from '../../db/schema'
 import { countRows } from '../../repositories/base'

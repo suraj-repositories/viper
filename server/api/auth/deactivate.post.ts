@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm'
-import { getDb, withTransaction } from '../../db'
+import { withTransaction } from '../../db'
 import { sessions, users } from '../../db/schema'
 import { defineSafeEventHandler } from '../../utils/error-handler'
 import { sendSuccess } from '../../utils/response'

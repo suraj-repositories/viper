@@ -97,68 +97,72 @@ function getCountryOpacity(name: string): number | undefined {
 
 <template>
   <AppLoadingSkeleton v-if="loading" preset="chart" />
-  <div
-    v-else
-    class="relative w-full overflow-hidden rounded-xl border border-(--border-default) bg-(--bg-elevated)"
-    :style="{ height: `${height}px` }"
-    @mouseleave="hovered = null"
-  >
-    <svg
-      :viewBox="`0 0 ${width} ${heightViewBox}`"
-      class="h-full w-full select-none"
-      role="img"
-      aria-label="World distribution map"
-    >
-      <g>
-        <path
-          v-for="country in countries"
-          :key="country.id"
-          :d="country.d"
-          class="stroke-(--border-default) transition-colors duration-150"
-          :class="
-            choroplethMap.has(country.name.toLowerCase())
-              ? 'fill-primary hover:opacity-90'
-              : 'fill-(--bg-subtle) hover:fill-(--border-strong)'
-          "
-          :style="
-            getCountryOpacity(country.name) !== undefined
-              ? { fillOpacity: getCountryOpacity(country.name) }
-              : undefined
-          "
-          stroke-width="0.6"
-          @mouseenter="
-            hovered = {
-              label: country.name,
-              value: choroplethMap.get(country.name.toLowerCase()),
-              x: 16,
-              y: 16,
-            }
-          "
-        />
-      </g>
-
-      <g>
-        <circle
-          v-for="marker in projectedMarkers"
-          :key="marker.id"
-          :cx="marker.x"
-          :cy="marker.y"
-          r="5"
-          class="fill-primary stroke-(--bg-surface) cursor-pointer transition-transform hover:scale-125"
-          stroke-width="1.5"
-          @mouseenter="hovered = { label: marker.label, value: marker.value, x: 16, y: 16 }"
-        />
-      </g>
-    </svg>
-
+  <ClientOnly v-else>
     <div
-      v-if="hovered"
-      class="pointer-events-none absolute top-3 left-3 rounded-lg border border-(--border-default) bg-(--bg-surface) px-3 py-1.5 text-xs shadow-sm"
+      class="relative w-full overflow-hidden rounded-xl border border-(--border-default) bg-(--bg-elevated)"
+      :style="{ height: `${height}px` }"
+      @mouseleave="hovered = null"
     >
-      <span class="font-medium text-(--fg-primary)">{{ hovered.label }}</span>
-      <span v-if="hovered.value !== undefined" class="ml-2 font-mono text-(--fg-muted)">
-        {{ hovered.value.toLocaleString() }}
-      </span>
+      <svg
+        :viewBox="`0 0 ${width} ${heightViewBox}`"
+        class="h-full w-full select-none"
+        role="img"
+        aria-label="World distribution map"
+      >
+        <g>
+          <path
+            v-for="country in countries"
+            :key="country.id"
+            :d="country.d"
+            class="stroke-(--border-default) transition-colors duration-150"
+            :class="
+              choroplethMap.has(country.name.toLowerCase())
+                ? 'fill-primary hover:opacity-90'
+                : 'fill-(--bg-subtle) hover:fill-(--border-strong)'
+            "
+            :style="
+              getCountryOpacity(country.name) !== undefined
+                ? { fillOpacity: getCountryOpacity(country.name) }
+                : undefined
+            "
+            stroke-width="0.6"
+            @mouseenter="
+              hovered = {
+                label: country.name,
+                value: choroplethMap.get(country.name.toLowerCase()),
+                x: 16,
+                y: 16,
+              }
+            "
+          />
+        </g>
+
+        <g>
+          <circle
+            v-for="marker in projectedMarkers"
+            :key="marker.id"
+            :cx="marker.x"
+            :cy="marker.y"
+            r="5"
+            class="fill-primary stroke-(--bg-surface) cursor-pointer transition-transform hover:scale-125"
+            stroke-width="1.5"
+            @mouseenter="hovered = { label: marker.label, value: marker.value, x: 16, y: 16 }"
+          />
+        </g>
+      </svg>
+
+      <div
+        v-if="hovered"
+        class="pointer-events-none absolute top-3 left-3 rounded-lg border border-(--border-default) bg-(--bg-surface) px-3 py-1.5 text-xs shadow-sm"
+      >
+        <span class="font-medium text-(--fg-primary)">{{ hovered.label }}</span>
+        <span v-if="hovered.value !== undefined" class="ml-2 font-mono text-(--fg-muted)">
+          {{ hovered.value.toLocaleString() }}
+        </span>
+      </div>
     </div>
-  </div>
+    <template #fallback>
+      <AppLoadingSkeleton preset="chart" />
+    </template>
+  </ClientOnly>
 </template>

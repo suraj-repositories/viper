@@ -157,10 +157,15 @@ const pieOptions = computed(() => chartOptions.value as ChartOptions<'pie'>)
 
 <template>
   <AppLoadingSkeleton v-if="loading" preset="chart" />
-  <div v-else class="relative w-full" :style="{ height: `${height}px` }">
-    <Bar v-if="variant === 'bar'" :data="barData" :options="barOptions" />
-    <Doughnut v-else-if="variant === 'donut'" :data="doughnutData" :options="doughnutOptions" />
-    <Pie v-else-if="variant === 'pie'" :data="pieData" :options="pieOptions" />
-    <Line v-else :data="lineData" :options="lineOptions" />
-  </div>
+  <ClientOnly v-else>
+    <div class="relative w-full" :style="{ height: `${height}px` }">
+      <Bar v-if="variant === 'bar'" :data="barData" :options="barOptions" />
+      <Doughnut v-else-if="variant === 'donut'" :data="doughnutData" :options="doughnutOptions" />
+      <Pie v-else-if="variant === 'pie'" :data="pieData" :options="pieOptions" />
+      <Line v-else :data="lineData" :options="lineOptions" />
+    </div>
+    <template #fallback>
+      <AppLoadingSkeleton preset="chart" />
+    </template>
+  </ClientOnly>
 </template>
