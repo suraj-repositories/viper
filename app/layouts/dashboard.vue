@@ -4,13 +4,21 @@ import viperConfig, { type ViperNavItem } from '~~/viper.config'
 const route = useRoute()
 const authStore = useAuthStore()
 const appStore = useAppStore()
+const { store: themeStore } = useThemeEngine()
 
 const commandPaletteOpen = ref(false)
+const shortcutsModalOpen = ref(false)
+const isFullscreen = ref(false)
+
 const openGroups = reactive<Record<string, boolean>>({
   main: true,
   admin: true,
   settings: true,
 })
+
+const isIconsOnly = computed(
+  () => appStore.sidebarCollapsed || themeStore.sidebarStyle === 'icons-only',
+)
 
 function filterByPermission(items: ViperNavItem[]): ViperNavItem[] {
   return items.filter((item) => !item.permission || authStore.hasPermission(item.permission))
@@ -32,6 +40,33 @@ const navGroups = computed(() =>
   ].filter((group) => group.items.length > 0),
 )
 
+const userDisplayName = computed(
+  () => authStore.profile?.fullName || authStore.user?.username || 'User',
+)
+
+const userMenuItems = computed(() => [
+  [
+    {
+      label: userDisplayName.value,
+      description: authStore.user?.email || '',
+      type: 'label' as const,
+    },
+  ],
+  [
+    { label: 'Profile', icon: 'i-lucide-user', to: '/settings/profile' },
+    { label: 'Security', icon: 'i-lucide-lock', to: '/settings/security' },
+    { label: 'Appearance', icon: 'i-lucide-palette', to: '/settings/appearance' },
+  ],
+  [
+    {
+      label: 'Sign Out',
+      icon: 'i-lucide-log-out',
+      color: 'error' as const,
+      onSelect: () => authStore.logout(),
+    },
+  ],
+])
+
 function isRouteActive(to: string): boolean {
   if (to === '/dashboard') {
     return route.path === '/dashboard'
@@ -42,6 +77,41 @@ function isRouteActive(to: string): boolean {
 function toggleGroup(key: string) {
   openGroups[key] = !openGroups[key]
 }
+
+async function toggleFullscreen() {
+  if (!import.meta.client) return
+  if (!document.fullscreenElement) {
+    await document.documentElement.requestFullscreen()
+    isFullscreen.value = true
+  } else {
+    await document.exitFullscreen()
+    isFullscreen.value = false
+  }
+}
+
+function onGlobalKeydown(event: KeyboardEvent) {
+  const target = event.target as HTMLElement | null
+  const isTyping =
+    target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable
+
+  if (isTyping) return
+
+  if (event.key === '[' && !event.metaKey && !event.ctrlKey) {
+    event.preventDefault()
+    appStore.toggleSidebar()
+  } else if (event.key === '?' && !event.metaKey && !event.ctrlKey) {
+    event.preventDefault()
+    shortcutsModalOpen.value = !shortcutsModalOpen.value
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onGlobalKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onGlobalKeydown)
+})
 </script>
 
 <template>
@@ -49,7 +119,7 @@ function toggleGroup(key: string) {
     <!-- Desktop Sidebar -->
     <aside
       class="hidden shrink-0 flex-col border-r border-(--border-default) bg-(--bg-elevated) transition-all duration-200 lg:flex"
-      :class="appStore.sidebarCollapsed ? 'w-16' : 'w-64'"
+      :class="isIconsOnly ? 'w-16' : 'w-64'"
     >
       <!-- Workspace Selector -->
       <div class="flex h-14 items-center justify-between border-b border-(--border-default) px-3">
@@ -59,13 +129,13 @@ function toggleGroup(key: string) {
           >
             <UIcon :name="viperConfig.app.logoIcon" class="size-4 text-primary" />
           </div>
-          <span v-if="!appStore.sidebarCollapsed" class="truncate text-sm font-semibold">
+          <span v-if="!isIconsOnly" class="truncate text-sm font-semibold">
             {{ viperConfig.app.name }}
           </span>
         </NuxtLink>
 
         <UButton
-          v-if="!appStore.sidebarCollapsed"
+          v-if="!isIconsOnly"
           variant="ghost"
           color="neutral"
           size="xs"
@@ -78,7 +148,7 @@ function toggleGroup(key: string) {
       <nav class="flex-1 space-y-4 overflow-y-auto p-3" aria-label="Dashboard navigation">
         <div v-for="group in navGroups" :key="group.key" class="space-y-1">
           <button
-            v-if="!appStore.sidebarCollapsed"
+            v-if="!isIconsOnly"
             type="button"
             class="flex w-full items-center justify-between px-2 py-1 text-[11px] font-medium tracking-wider text-(--fg-muted) uppercase hover:text-(--fg-primary)"
             @click="toggleGroup(group.key)"
@@ -90,7 +160,7 @@ function toggleGroup(key: string) {
             />
           </button>
 
-          <ul v-show="appStore.sidebarCollapsed || openGroups[group.key]" class="space-y-0.5">
+          <ul v-show="isIconsOnly || openGroups[group.key]" class="space-y-0.5">
             <li v-for="item in group.items" :key="item.to">
               <NuxtLink
                 :to="item.to"
@@ -99,18 +169,77 @@ function toggleGroup(key: string) {
                   isRouteActive(item.to)
                     ? 'bg-(--bg-subtle) text-(--fg-primary)'
                     : 'text-(--fg-muted) hover:bg-(--bg-subtle)/60 hover:text-(--fg-primary)',
-                  appStore.sidebarCollapsed ? 'justify-center px-0' : '',
+                  isIconsOnly ? 'justify-center px-0' : '',
                 ]"
-                :title="appStore.sidebarCollapsed ? item.label : undefined"
+                :title="isIconsOnly ? item.label : undefined"
               >
                 <UIcon :name="item.icon" class="size-4 shrink-0" />
-                <span v-if="!appStore.sidebarCollapsed" class="truncate">{{ item.label }}</span>
+                <span v-if="!isIconsOnly" class="truncate">{{ item.label }}</span>
               </NuxtLink>
             </li>
           </ul>
         </div>
       </nav>
+
+      <!-- Sidebar Footer User Profile -->
+      <div class="border-t border-(--border-default) p-3">
+        <UDropdownMenu :items="userMenuItems">
+          <button
+            type="button"
+            class="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-(--bg-subtle)"
+            :class="isIconsOnly ? 'justify-center' : ''"
+          >
+            <AppAvatar
+              :src="authStore.profile?.avatarUrl"
+              :name="userDisplayName"
+              size="sm"
+              status="online"
+            />
+            <div v-if="!isIconsOnly" class="min-w-0 flex-1">
+              <p class="truncate text-xs font-medium text-(--fg-primary)">
+                {{ userDisplayName }}
+              </p>
+              <p class="truncate text-[11px] text-(--fg-muted)">
+                {{ authStore.user?.email || 'Account' }}
+              </p>
+            </div>
+            <UIcon
+              v-if="!isIconsOnly"
+              name="i-lucide-chevrons-up-down"
+              class="size-3.5 shrink-0 text-(--fg-muted)"
+            />
+          </button>
+        </UDropdownMenu>
+      </div>
     </aside>
+
+    <!-- Mobile Slide-Over Drawer -->
+    <AppDrawer v-model:open="appStore.mobileSidebarOpen" :title="viperConfig.app.name" side="left">
+      <nav class="space-y-4" aria-label="Mobile navigation">
+        <div v-for="group in navGroups" :key="group.key" class="space-y-1">
+          <p class="px-2 text-[11px] font-medium tracking-wider text-(--fg-muted) uppercase">
+            {{ group.label }}
+          </p>
+          <ul class="space-y-0.5">
+            <li v-for="item in group.items" :key="item.to">
+              <NuxtLink
+                :to="item.to"
+                class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors"
+                :class="
+                  isRouteActive(item.to)
+                    ? 'bg-(--bg-subtle) text-(--fg-primary)'
+                    : 'text-(--fg-muted) hover:bg-(--bg-subtle)/60 hover:text-(--fg-primary)'
+                "
+                @click="appStore.setMobileSidebarOpen(false)"
+              >
+                <UIcon :name="item.icon" class="size-4 shrink-0" />
+                <span>{{ item.label }}</span>
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </AppDrawer>
 
     <!-- Main Area -->
     <div class="flex min-w-0 flex-1 flex-col">
@@ -122,7 +251,17 @@ function toggleGroup(key: string) {
             variant="ghost"
             color="neutral"
             size="sm"
+            icon="i-lucide-menu"
+            class="lg:hidden"
+            aria-label="Open mobile navigation"
+            @click="appStore.setMobileSidebarOpen(true)"
+          />
+          <UButton
+            variant="ghost"
+            color="neutral"
+            size="sm"
             icon="i-lucide-panel-left"
+            class="hidden lg:inline-flex"
             aria-label="Toggle sidebar"
             @click="appStore.toggleSidebar()"
           />
@@ -142,6 +281,27 @@ function toggleGroup(key: string) {
           </UButton>
           <AppNotificationCenter />
           <AppThemeSelector />
+          <UButton
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            :icon="isFullscreen ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'"
+            aria-label="Toggle fullscreen"
+            @click="toggleFullscreen"
+          />
+          <UButton
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            icon="i-lucide-keyboard"
+            aria-label="Keyboard shortcuts"
+            @click="shortcutsModalOpen = true"
+          />
+          <UDropdownMenu :items="userMenuItems">
+            <UButton variant="ghost" color="neutral" size="xs" class="px-1.5">
+              <AppAvatar :src="authStore.profile?.avatarUrl" :name="userDisplayName" size="xs" />
+            </UButton>
+          </UDropdownMenu>
         </div>
       </header>
 
@@ -151,5 +311,27 @@ function toggleGroup(key: string) {
     </div>
 
     <AppCommandPalette v-model:open="commandPaletteOpen" />
+
+    <AppModal
+      v-model:open="shortcutsModalOpen"
+      title="Keyboard Shortcuts"
+      description="Navigate faster using keyboard shortcuts."
+      size="sm"
+    >
+      <div class="space-y-3 text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-(--fg-muted)">Command Palette</span>
+          <UKbd>Ctrl / Cmd + K</UKbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-(--fg-muted)">Toggle Sidebar</span>
+          <UKbd>[</UKbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-(--fg-muted)">Keyboard Shortcuts</span>
+          <UKbd>?</UKbd>
+        </div>
+      </div>
+    </AppModal>
   </div>
 </template>
