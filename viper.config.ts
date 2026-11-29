@@ -72,7 +72,7 @@ export const viperConfig: ViperConfig = {
     },
   },
   theme: {
-    defaultPalette: 'Monochrome',
+    defaultPalette: 'Orange',
     defaultColorMode: 'system',
     defaultFont: 'Inter',
     defaultRadius: 'md',

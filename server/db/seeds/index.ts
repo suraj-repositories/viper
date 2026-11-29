@@ -129,7 +129,7 @@ const DEFAULT_APP_SETTINGS: Array<{ key: string; valueJson: unknown }> = [
   { key: 'app.allowRegistration', valueJson: true },
   { key: 'app.requireEmailVerification', valueJson: true },
   { key: 'app.defaultRole', valueJson: 'user' },
-  { key: 'app.defaultTheme', valueJson: 'Monochrome' },
+  { key: 'app.defaultTheme', valueJson: 'Orange' },
   { key: 'app.maintenanceMode', valueJson: false },
 ]
 

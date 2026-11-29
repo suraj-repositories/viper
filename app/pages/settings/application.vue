@@ -23,7 +23,7 @@ const form = reactive({
     settingsRes.value?.data['app.requireEmailVerification'] ?? true,
   ),
   defaultRole: String(settingsRes.value?.data['app.defaultRole'] ?? 'user'),
-  defaultTheme: String(settingsRes.value?.data['app.defaultTheme'] ?? 'Monochrome'),
+  defaultTheme: String(settingsRes.value?.data['app.defaultTheme'] ?? 'Orange'),
   maintenanceMode: Boolean(settingsRes.value?.data['app.maintenanceMode'] ?? false),
 })
 

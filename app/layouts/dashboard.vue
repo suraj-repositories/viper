@@ -173,7 +173,7 @@ onBeforeUnmount(() => {
           <div
             class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-(--border-default) bg-(--bg-surface)"
           >
-            <UIcon :name="viperConfig.app.logoIcon" class="size-4 text-primary" />
+            <img src="/favicon.svg" alt="Viper" class="size-5 shrink-0" />
           </div>
           <span v-if="!isIconsOnly" class="truncate text-sm font-semibold">
             {{ viperConfig.app.name }}

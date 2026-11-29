@@ -15,7 +15,7 @@ export const THEME_PALETTES: ThemePalette[] = [
   { id: 'monochrome', name: 'Monochrome', hex: '#18181B', neutral: 'zinc' },
   { id: 'ocean-blue', name: 'Ocean Blue', hex: '#2563EB', neutral: 'slate' },
   { id: 'emerald', name: 'Emerald', hex: '#059669', neutral: 'zinc' },
-  { id: 'orange', name: 'Orange', hex: '#EA580C', neutral: 'stone' },
+  { id: 'orange', name: 'Orange', hex: '#EA580C', neutral: 'neutral' },
   { id: 'violet', name: 'Violet', hex: '#7C3AED', neutral: 'slate' },
   { id: 'rose', name: 'Rose', hex: '#E11D48', neutral: 'neutral' },
   { id: 'slate', name: 'Slate', hex: '#64748B', neutral: 'slate' },
@@ -24,10 +24,10 @@ export const THEME_PALETTES: ThemePalette[] = [
 ]
 
 export const DEFAULT_THEME_STATE = {
-  paletteId: 'monochrome',
+  paletteId: 'orange',
   colorMode: 'system' as ColorModePreference,
   customAccentHex: null as string | null,
-  neutral: 'zinc' as ThemePalette['neutral'],
+  neutral: 'neutral' as ThemePalette['neutral'],
   font: 'Inter' as ThemeFont,
   radius: 'md' as ThemeRadius,
   density: 'comfortable' as ThemeDensity,

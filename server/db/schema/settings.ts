@@ -12,7 +12,7 @@ export const userPreferences = pgTable('user_preferences', {
   userId: uuid('user_id')
     .primaryKey()
     .references(() => users.id, { onDelete: 'cascade' }),
-  theme: varchar('theme', { length: 32 }).default('Monochrome').notNull(),
+  theme: varchar('theme', { length: 32 }).default('Orange').notNull(),
   colorMode: varchar('color_mode', { length: 16 }).default('system').notNull(),
   accentColor: varchar('accent_color', { length: 16 }),
   font: varchar('font', { length: 32 }).default('Inter').notNull(),
