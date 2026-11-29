@@ -6,6 +6,7 @@ import { userProfiles } from '../../../db/schema'
 import { AppError, defineSafeEventHandler } from '../../../utils/error-handler'
 import { requirePermission } from '../../../utils/rbac'
 import { sendSuccess } from '../../../utils/response'
+import { validateImageDataUrl } from '../../../utils/upload'
 import { getValidatedParamsWithZod, readValidatedBodyWithZod } from '../../../utils/validation'
 
 const avatarPayloadSchema = z.object({
@@ -23,6 +24,7 @@ export default defineSafeEventHandler(async (event) => {
   await requirePermission(event, 'users:update')
   const { id } = getValidatedParamsWithZod(event, uuidParamSchema)
   const body = await readValidatedBodyWithZod(event, avatarPayloadSchema)
+  validateImageDataUrl(body.avatarUrl)
   const db = getDb()
 
   const [updated] = await db

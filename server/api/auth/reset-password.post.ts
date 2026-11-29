@@ -4,11 +4,17 @@ import { getDb, withTransaction } from '../../db'
 import { passwordResetTokens, sessions, users } from '../../db/schema'
 import { AppError, defineSafeEventHandler } from '../../utils/error-handler'
 import { hashPassword } from '../../utils/password'
+import { enforceRateLimit } from '../../utils/rate-limit'
 import { sendSuccess } from '../../utils/response'
 import { hashToken } from '../../utils/tokens'
 import { readValidatedBodyWithZod } from '../../utils/validation'
 
 export default defineSafeEventHandler(async (event) => {
+  enforceRateLimit(event, {
+    keyPrefix: 'auth:reset-password',
+    maxAttempts: 10,
+    windowMs: 15 * 60 * 1000,
+  })
   const body = await readValidatedBodyWithZod(event, resetPasswordSchema)
   const tokenHash = hashToken(body.token)
   const db = getDb()

@@ -1,5 +1,14 @@
 import { sendMail } from './mailer'
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 function wrapEmailLayout(title: string, bodyHtml: string): string {
   return `<!doctype html>
 <html lang="en">
@@ -22,12 +31,14 @@ function wrapEmailLayout(title: string, bodyHtml: string): string {
 }
 
 export async function sendVerificationEmail(to: string, name: string, verifyUrl: string) {
+  const safeName = escapeHtml(name)
+  const safeUrl = escapeHtml(verifyUrl)
   const html = wrapEmailLayout(
     'Verify your email',
     `<h2 style="font-size:18px;margin:0 0 12px;">Verify your email address</h2>
-     <p style="font-size:14px;line-height:1.6;color:#3f3f46;">Hi ${name}, welcome to Viper. Confirm your email address by clicking the button below.</p>
+     <p style="font-size:14px;line-height:1.6;color:#3f3f46;">Hi ${safeName}, welcome to Viper. Confirm your email address by clicking the button below.</p>
      <p style="margin:24px 0;">
-       <a href="${verifyUrl}" style="display:inline-block;padding:10px 18px;background:#18181b;color:#ffffff;text-decoration:none;border-radius:6px;font-size:14px;font-weight:500;">Verify Email</a>
+       <a href="${safeUrl}" style="display:inline-block;padding:10px 18px;background:#18181b;color:#ffffff;text-decoration:none;border-radius:6px;font-size:14px;font-weight:500;">Verify Email</a>
      </p>`,
   )
 
@@ -58,10 +69,12 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string) {
 }
 
 export async function sendSecurityAlertEmail(to: string, eventTitle: string, details: string) {
+  const safeTitle = escapeHtml(eventTitle)
+  const safeDetails = escapeHtml(details)
   const html = wrapEmailLayout(
     'Security Alert',
-    `<h2 style="font-size:18px;margin:0 0 12px;">${eventTitle}</h2>
-     <p style="font-size:14px;line-height:1.6;color:#3f3f46;">${details}</p>`,
+    `<h2 style="font-size:18px;margin:0 0 12px;">${safeTitle}</h2>
+     <p style="font-size:14px;line-height:1.6;color:#3f3f46;">${safeDetails}</p>`,
   )
 
   return sendMail({

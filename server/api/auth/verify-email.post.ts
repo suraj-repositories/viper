@@ -3,11 +3,17 @@ import { verifyEmailSchema } from '#shared/schemas/auth'
 import { getDb, withTransaction } from '../../db'
 import { emailVerificationTokens, users } from '../../db/schema'
 import { AppError, defineSafeEventHandler } from '../../utils/error-handler'
+import { enforceRateLimit } from '../../utils/rate-limit'
 import { sendSuccess } from '../../utils/response'
 import { hashToken } from '../../utils/tokens'
 import { readValidatedBodyWithZod } from '../../utils/validation'
 
 export default defineSafeEventHandler(async (event) => {
+  enforceRateLimit(event, {
+    keyPrefix: 'auth:verify-email',
+    maxAttempts: 10,
+    windowMs: 15 * 60 * 1000,
+  })
   const body = await readValidatedBodyWithZod(event, verifyEmailSchema)
   const tokenHash = hashToken(body.token)
   const db = getDb()
