@@ -138,6 +138,35 @@ export function useThemeEngine() {
     persistLocal()
   }
 
+  function syncFromServer(
+    serverPrefs: {
+      theme?: string
+      colorMode?: string
+      accentColor?: string | null
+      font?: string
+      radius?: string
+      density?: string
+      sidebarStyle?: string
+    } | null,
+  ) {
+    if (!serverPrefs) return
+    const matchedPalette = THEME_PALETTES.find(
+      (p) => p.id === serverPrefs.theme || p.name === serverPrefs.theme,
+    )
+    store.applyPreferences({
+      paletteId: matchedPalette?.id ?? store.paletteId,
+      customAccentHex: serverPrefs.accentColor ?? null,
+      colorMode: (serverPrefs.colorMode as ColorModePreference) ?? store.colorMode,
+      font: (serverPrefs.font as ThemeFont) ?? store.font,
+      radius: (serverPrefs.radius as ThemeRadius) ?? store.radius,
+      density: (serverPrefs.density as ThemeDensity) ?? store.density,
+      sidebarStyle: (serverPrefs.sidebarStyle as SidebarStyle) ?? store.sidebarStyle,
+    })
+    colorMode.preference = store.colorMode
+    applyToDom()
+    persistLocal()
+  }
+
   return {
     palettes: THEME_PALETTES,
     store,
@@ -151,6 +180,7 @@ export function useThemeEngine() {
     setDensity,
     setSidebarStyle,
     resetTheme,
+    syncFromServer,
     applyToDom,
     persistLocal,
   }
