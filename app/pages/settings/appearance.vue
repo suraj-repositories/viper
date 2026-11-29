@@ -8,6 +8,10 @@ import type {
   ThemeRadius,
 } from '#shared/constants/themes'
 
+definePageMeta({
+  layout: 'dashboard',
+})
+
 const {
   palettes,
   store,
