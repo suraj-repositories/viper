@@ -54,8 +54,42 @@ export default defineSafeEventHandler(async (event) => {
           { id: 'de', label: 'Frankfurt, DE', lat: 50.11, lng: 8.68, value: 310 },
         ],
       },
-      recentUsers: [],
-      recentActivity: [],
+      recentUsers: [
+        {
+          id: 'demo-1',
+          email: 'alice@viper.dev',
+          username: 'alice',
+          status: 'active',
+          fullName: 'Alice Johnson',
+          avatarUrl: null,
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: 'demo-2',
+          email: 'bob@viper.dev',
+          username: 'bob',
+          status: 'pending',
+          fullName: 'Bob Smith',
+          avatarUrl: null,
+          createdAt: new Date(Date.now() - 3600_000).toISOString(),
+        },
+      ],
+      recentActivity: [
+        {
+          id: 'act-1',
+          action: 'user.login',
+          resource: 'session',
+          resourceId: 'sess-102',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: 'act-2',
+          action: 'role.updated',
+          resource: 'role',
+          resourceId: 'admin',
+          createdAt: new Date(Date.now() - 7200_000).toISOString(),
+        },
+      ],
     })
   }
 

@@ -37,6 +37,22 @@ interface DashboardStatsResponse {
       choropleth: Array<{ country: string; value: number }>
       markers: Array<{ id: string; label: string; lat: number; lng: number; value: number }>
     }
+    recentUsers: Array<{
+      id: string
+      email: string
+      username: string
+      status: string
+      fullName?: string | null
+      avatarUrl?: string | null
+      createdAt: string
+    }>
+    recentActivity: Array<{
+      id: string
+      action: string
+      resource: string
+      resourceId?: string | null
+      createdAt: string
+    }>
   }
 }
 
@@ -224,6 +240,95 @@ const displayName = computed(
             :loading="pending"
             :height="260"
           />
+        </section>
+      </div>
+
+      <!-- Recent Users & Recent Activity Row -->
+      <div class="grid gap-6 lg:grid-cols-12">
+        <section
+          class="rounded-xl border border-(--border-default) bg-(--bg-surface) p-5 lg:col-span-7"
+        >
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-(--fg-primary)">Recent Users</h2>
+              <p class="text-xs text-(--fg-muted)">Latest registered accounts</p>
+            </div>
+            <UButton to="/users" variant="link" size="xs">View All</UButton>
+          </div>
+
+          <AppLoadingSkeleton v-if="pending" preset="table" :rows="4" />
+          <AppEmptyState
+            v-else-if="!stats?.recentUsers?.length"
+            title="No users yet"
+            description="New user registrations will appear here."
+            icon="i-lucide-users"
+          />
+          <div v-else class="divide-y divide-(--border-default)">
+            <div
+              v-for="u in stats.recentUsers"
+              :key="u.id"
+              class="flex items-center justify-between gap-3 py-3"
+            >
+              <div class="flex min-w-0 items-center gap-3">
+                <AppAvatar :src="u.avatarUrl" :name="u.fullName || u.username" size="sm" />
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium text-(--fg-primary)">
+                    {{ u.fullName || u.username }}
+                  </p>
+                  <p class="truncate text-xs text-(--fg-muted)">{{ u.email }}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <AppStatusBadge :status="u.status" />
+                <UButton
+                  :to="`/users/${u.id}`"
+                  variant="ghost"
+                  color="neutral"
+                  size="xs"
+                  icon="i-lucide-arrow-right"
+                  aria-label="View user"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="rounded-xl border border-(--border-default) bg-(--bg-surface) p-5 lg:col-span-5"
+        >
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-(--fg-primary)">Recent Activity</h2>
+              <p class="text-xs text-(--fg-muted)">Latest audit &amp; security events</p>
+            </div>
+            <UButton to="/audit-logs" variant="link" size="xs">Audit Trail</UButton>
+          </div>
+
+          <AppLoadingSkeleton v-if="pending" preset="text" :lines="5" />
+          <AppEmptyState
+            v-else-if="!stats?.recentActivity?.length"
+            title="No activity recorded"
+            description="Audit and authentication events will appear here."
+            icon="i-lucide-activity"
+          />
+          <ul v-else class="space-y-3">
+            <li
+              v-for="eventItem in stats.recentActivity"
+              :key="eventItem.id"
+              class="flex items-start gap-3 rounded-lg border border-(--border-default) bg-(--bg-elevated) p-3"
+            >
+              <UIcon name="i-lucide-history" class="mt-0.5 size-4 shrink-0 text-primary" />
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-mono text-xs font-medium text-(--fg-primary)">
+                  {{ eventItem.action }}
+                </p>
+                <p class="text-xs text-(--fg-muted)">
+                  {{ eventItem.resource }}
+                  <span v-if="eventItem.resourceId">· {{ eventItem.resourceId }}</span>
+                </p>
+              </div>
+            </li>
+          </ul>
         </section>
       </div>
     </template>
