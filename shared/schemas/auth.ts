@@ -60,6 +60,15 @@ export const twoFactorEnableSchema = z.object({
   code: z.string().trim().length(6, 'Enter a 6-digit authenticator code'),
 })
 
+export const twoFactorDisableSchema = z.object({
+  password: z.string().min(1, 'Password is required to disable 2FA'),
+})
+
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Password is required'),
+  hardDelete: z.boolean().optional().default(false),
+})
+
 export type RegisterInput = z.infer<typeof registerSchema>
 export type LoginInput = z.infer<typeof loginSchema>
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>
