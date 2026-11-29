@@ -45,3 +45,20 @@ export async function closeDb(): Promise<void> {
 }
 
 export type Database = DrizzleDb
+export type DbTransaction = Parameters<Parameters<DrizzleDb['transaction']>[0]>[0]
+export type DbExecutor = DrizzleDb | DbTransaction
+
+/**
+ * Executes a callback inside a PostgreSQL transaction.
+ * If a parent transaction executor is passed, reuses it instead of opening a nested transaction.
+ */
+export async function withTransaction<T>(
+  fn: (tx: DbExecutor) => Promise<T>,
+  existingTx?: DbExecutor,
+): Promise<T> {
+  if (existingTx) {
+    return fn(existingTx)
+  }
+
+  return getDb().transaction(async (tx) => fn(tx))
+}
