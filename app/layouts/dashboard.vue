@@ -10,6 +10,52 @@ const commandPaletteOpen = ref(false)
 const shortcutsModalOpen = ref(false)
 const isFullscreen = ref(false)
 
+const { data: notifRes, refresh: refreshNotifications } = useFetch<{
+  success: boolean
+  data: {
+    items: Array<{
+      id: string
+      title: string
+      message: string
+      type?: 'info' | 'success' | 'warning' | 'error' | 'security'
+      link?: string | null
+      readAt?: string | null
+      createdAt: string
+    }>
+  }
+}>('/api/notifications', {
+  query: { limit: 10 },
+  immediate: false,
+})
+
+async function markNotificationRead(id: string) {
+  await $fetch(`/api/notifications/${id}/read`, { method: 'PATCH' })
+  await refreshNotifications()
+}
+
+async function markAllNotificationsRead() {
+  await $fetch('/api/notifications/read-all', { method: 'POST' })
+  await refreshNotifications()
+}
+
+let notifSource: EventSource | null = null
+
+onMounted(() => {
+  if (authStore.isAuthenticated) {
+    refreshNotifications()
+    if (typeof EventSource !== 'undefined') {
+      notifSource = new EventSource('/api/notifications/stream')
+      notifSource.onmessage = () => {
+        refreshNotifications()
+      }
+    }
+  }
+})
+
+onBeforeUnmount(() => {
+  notifSource?.close()
+})
+
 const openGroups = reactive<Record<string, boolean>>({
   main: true,
   admin: true,
@@ -279,7 +325,11 @@ onBeforeUnmount(() => {
             <span class="hidden sm:inline">Search</span>
             <UKbd size="sm" class="hidden sm:inline-flex">Ctrl+K</UKbd>
           </UButton>
-          <AppNotificationCenter />
+          <AppNotificationCenter
+            :notifications="notifRes?.data?.items ?? []"
+            @mark-read="markNotificationRead"
+            @mark-all-read="markAllNotificationsRead"
+          />
           <AppThemeSelector />
           <UButton
             variant="ghost"
