@@ -29,5 +29,41 @@ export const loginSchema = z.object({
   rememberMe: z.boolean().optional().default(false),
 })
 
+export const verifyEmailSchema = z.object({
+  token: z.string().trim().min(1, 'Verification token is required'),
+})
+
+export const resendVerificationSchema = z.object({
+  email: emailSchema,
+})
+
+export const forgotPasswordSchema = z.object({
+  email: emailSchema,
+})
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(1, 'Reset token is required'),
+  password: passwordSchema,
+})
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required'),
+  newPassword: passwordSchema,
+})
+
+export const twoFactorVerifySchema = z.object({
+  code: z.string().trim().min(6, 'Verification code is required').max(32),
+  rememberMe: z.boolean().optional().default(false),
+})
+
+export const twoFactorEnableSchema = z.object({
+  code: z.string().trim().length(6, 'Enter a 6-digit authenticator code'),
+})
+
 export type RegisterInput = z.infer<typeof registerSchema>
 export type LoginInput = z.infer<typeof loginSchema>
+export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>
+export type TwoFactorVerifyInput = z.infer<typeof twoFactorVerifySchema>
