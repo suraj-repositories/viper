@@ -1,4 +1,4 @@
-import { getHeader, getRequestIP } from 'h3'
+import { getHeader, getRequestIP, setCookie } from 'h3'
 import { and, eq, isNull, or } from 'drizzle-orm'
 import { loginSchema } from '#shared/schemas/auth'
 import { getDb } from '../../db'
@@ -10,6 +10,7 @@ import { clearRateLimit, enforceRateLimit } from '../../utils/rate-limit'
 import { sendSuccess } from '../../utils/response'
 import { GENERIC_AUTH_MESSAGES, simulatePasswordCheck } from '../../utils/security'
 import { createUserSession } from '../../utils/session'
+import { signTwoFactorChallenge } from '../../utils/totp'
 import { readValidatedBodyWithZod } from '../../utils/validation'
 
 export default defineSafeEventHandler(async (event) => {
@@ -87,9 +88,16 @@ export default defineSafeEventHandler(async (event) => {
     .where(eq(twoFactorAuth.userId, user.id))
 
   if (totp?.enabled) {
+    setCookie(event, 'viper_2fa_pending', signTwoFactorChallenge(user.id), {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 300,
+    })
+
     return sendSuccess(event, {
       requiresTwoFactor: true,
-      userId: user.id,
     })
   }
 
