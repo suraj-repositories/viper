@@ -1,7 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
 import { AppError } from '../../server/utils/error-handler'
 import { buildPaginationMeta } from '../../server/utils/response'
 import { getPaginationOffset } from '../../server/repositories/base'
+
+vi.mock('h3', () => ({
+  defineEventHandler: (fn: unknown) => fn,
+  isError: () => false,
+  setResponseStatus: () => {},
+}))
 
 describe('API and repository helpers', () => {
   it('computes pagination offset and metadata accurately', () => {

@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
 import { redactMetadata } from '../../server/services/audit'
 import { sanitizeFilename, validateImageDataUrl } from '../../server/utils/upload'
+
+vi.mock('h3', () => ({
+  getRequestIP: () => '127.0.0.1',
+}))
 
 describe('security utilities', () => {
   it('redacts sensitive keys recursively in audit metadata', () => {
