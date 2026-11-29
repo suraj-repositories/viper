@@ -1,8 +1,10 @@
 export interface ViperNavItem {
   label: string
-  to: string
-  icon: string
+  to?: string
+  icon?: string
   permission?: string
+  action?: 'logout'
+  children?: ViperNavItem[]
 }
 
 export interface ViperConfig {
@@ -38,6 +40,9 @@ export interface ViperConfig {
   }
   navigation: {
     main: ViperNavItem[]
+    pages: ViperNavItem[]
+    apps: ViperNavItem[]
+    general: ViperNavItem[]
     admin: ViperNavItem[]
     settings: ViperNavItem[]
   }
@@ -81,9 +86,94 @@ export const viperConfig: ViperConfig = {
   },
   navigation: {
     main: [
-      { label: 'Dashboard', to: '/dashboard', icon: 'i-lucide-layout-dashboard' },
-      { label: 'Analytics', to: '/dashboard/analytics', icon: 'i-lucide-bar-chart-3' },
+      {
+        label: 'Dashboard',
+        icon: 'i-lucide-home',
+        children: [
+          { label: 'Overview', to: '/dashboard', icon: 'i-lucide-layout-dashboard' },
+          { label: 'Analytics', to: '/dashboard/analytics', icon: 'i-lucide-bar-chart-3' },
+        ],
+      },
       { label: 'Notifications', to: '/notifications', icon: 'i-lucide-bell' },
+    ],
+    pages: [
+      {
+        label: 'Authentication',
+        icon: 'i-lucide-users-round',
+        children: [
+          { label: 'Log In', to: '/auth/login' },
+          { label: 'Register', to: '/auth/register' },
+          { label: 'Recover Password', to: '/auth/forgot-password' },
+          { label: 'Lock Screen', to: '/auth/lock-screen' },
+          { label: 'Confirm Mail', to: '/auth/confirm-mail' },
+          { label: 'Email Verification', to: '/auth/verify-email' },
+          { label: 'Logout', action: 'logout' },
+        ],
+      },
+      {
+        label: 'Error Pages',
+        icon: 'i-lucide-alert-octagon',
+        children: [
+          { label: '403 Forbidden', to: '/403' },
+          { label: '404 Not Found', to: '/404' },
+          { label: '500 Server Error', to: '/500' },
+          { label: 'Maintenance', to: '/maintenance' },
+        ],
+      },
+      {
+        label: 'Utility',
+        icon: 'i-lucide-file-text',
+        children: [
+          { label: 'Starter Page', to: '/utility/starter' },
+          { label: 'Pricing', to: '/utility/pricing' },
+          { label: 'FAQ', to: '/utility/faq' },
+          { label: 'Timeline', to: '/utility/timeline' },
+          { label: 'Profile', to: '/profile' },
+        ],
+      },
+    ],
+    apps: [
+      { label: 'Todo List', to: '/apps/todo', icon: 'i-lucide-columns-2' },
+      { label: 'Contacts', to: '/apps/contacts', icon: 'i-lucide-map-pin' },
+      { label: 'Calendar', to: '/apps/calendar', icon: 'i-lucide-calendar' },
+    ],
+    general: [
+      {
+        label: 'Components',
+        icon: 'i-lucide-box',
+        children: [{ label: 'UI Elements', to: '/general/components' }],
+      },
+      { label: 'Widgets', to: '/general/widgets', icon: 'i-lucide-aperture' },
+      {
+        label: 'Extended UI',
+        icon: 'i-lucide-cpu',
+        children: [{ label: 'Interactive UI', to: '/general/extended-ui' }],
+      },
+      {
+        label: 'Icons',
+        icon: 'i-lucide-award',
+        children: [{ label: 'Lucide Icons', to: '/general/icons' }],
+      },
+      {
+        label: 'Forms',
+        icon: 'i-lucide-briefcase',
+        children: [{ label: 'Form Elements', to: '/general/forms' }],
+      },
+      {
+        label: 'Tables',
+        icon: 'i-lucide-table',
+        children: [{ label: 'Data Tables', to: '/general/tables' }],
+      },
+      {
+        label: 'Apex Charts',
+        icon: 'i-lucide-pie-chart',
+        children: [{ label: 'Charts Gallery', to: '/general/charts' }],
+      },
+      {
+        label: 'Maps',
+        icon: 'i-lucide-map',
+        children: [{ label: 'Vector Maps', to: '/general/maps' }],
+      },
     ],
     admin: [
       { label: 'Users', to: '/users', icon: 'i-lucide-users', permission: 'users:read' },

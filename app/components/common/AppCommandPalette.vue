@@ -7,19 +7,35 @@ const router = useRouter()
 const { palettes, setPalette, setColorMode } = useThemeEngine()
 
 const groups = computed(() => {
+  function flattenItems(
+    items: typeof viperConfig.navigation.main,
+  ): typeof viperConfig.navigation.main {
+    const result: typeof viperConfig.navigation.main = []
+    for (const item of items) {
+      if (item.to) result.push(item)
+      if (item.children) result.push(...flattenItems(item.children))
+    }
+    return result
+  }
+
   const navItems = [
-    ...viperConfig.navigation.main,
-    ...viperConfig.navigation.admin,
-    ...viperConfig.navigation.settings,
-  ].map((item) => ({
-    id: item.to,
-    label: item.label,
-    icon: item.icon,
-    onSelect: () => {
-      open.value = false
-      router.push(item.to)
-    },
-  }))
+    ...flattenItems(viperConfig.navigation.main),
+    ...flattenItems(viperConfig.navigation.pages),
+    ...flattenItems(viperConfig.navigation.apps),
+    ...flattenItems(viperConfig.navigation.general),
+    ...flattenItems(viperConfig.navigation.admin),
+    ...flattenItems(viperConfig.navigation.settings),
+  ]
+    .filter((item) => !!item.to)
+    .map((item) => ({
+      id: item.to!,
+      label: item.label,
+      icon: item.icon,
+      onSelect: () => {
+        open.value = false
+        router.push(item.to!)
+      },
+    }))
 
   const themeItems = [
     {

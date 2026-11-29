@@ -58,8 +58,15 @@ onBeforeUnmount(() => {
 
 const openGroups = reactive<Record<string, boolean>>({
   main: true,
+  pages: true,
+  apps: true,
+  general: true,
   admin: true,
   settings: true,
+})
+
+const openSubmenus = reactive<Record<string, boolean>>({
+  Dashboard: true,
 })
 
 const isIconsOnly = computed(
@@ -67,12 +74,23 @@ const isIconsOnly = computed(
 )
 
 function filterByPermission(items: ViperNavItem[]): ViperNavItem[] {
-  return items.filter((item) => !item.permission || authStore.hasPermission(item.permission))
+  return items
+    .filter((item) => !item.permission || authStore.hasPermission(item.permission))
+    .map((item) =>
+      item.children ? { ...item, children: filterByPermission(item.children) } : item,
+    )
 }
 
 const navGroups = computed(() =>
   [
-    { key: 'main', label: 'Workspace', items: filterByPermission(viperConfig.navigation.main) },
+    { key: 'main', label: 'Menu', items: filterByPermission(viperConfig.navigation.main) },
+    { key: 'pages', label: 'Pages', items: filterByPermission(viperConfig.navigation.pages) },
+    { key: 'apps', label: 'Apps', items: filterByPermission(viperConfig.navigation.apps) },
+    {
+      key: 'general',
+      label: 'General',
+      items: filterByPermission(viperConfig.navigation.general),
+    },
     {
       key: 'admin',
       label: 'Administration',
@@ -113,15 +131,31 @@ const userMenuItems = computed(() => [
   ],
 ])
 
-function isRouteActive(to: string): boolean {
+function isRouteActive(to?: string): boolean {
+  if (!to) return false
   if (to === '/dashboard') {
     return route.path === '/dashboard'
   }
   return route.path === to || route.path.startsWith(`${to}/`)
 }
 
+function isItemActive(item: ViperNavItem): boolean {
+  if (item.to && isRouteActive(item.to)) return true
+  return Boolean(item.children?.some((child) => isRouteActive(child.to)))
+}
+
 function toggleGroup(key: string) {
   openGroups[key] = !openGroups[key]
+}
+
+function toggleSubmenu(label: string) {
+  openSubmenus[label] = !openSubmenus[label]
+}
+
+function handleNavAction(item: ViperNavItem) {
+  if (item.action === 'logout') {
+    authStore.logout()
+  }
 }
 
 async function toggleFullscreen() {
@@ -207,19 +241,80 @@ onBeforeUnmount(() => {
           </button>
 
           <ul v-show="isIconsOnly || openGroups[group.key]" class="space-y-0.5">
-            <li v-for="item in group.items" :key="item.to">
+            <li v-for="item in group.items" :key="item.label">
+              <!-- Parent item with nested children -->
+              <template v-if="item.children?.length">
+                <button
+                  type="button"
+                  class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors"
+                  :class="[
+                    isItemActive(item)
+                      ? 'bg-(--bg-subtle) text-primary'
+                      : 'text-(--fg-muted) hover:bg-(--bg-subtle)/60 hover:text-(--fg-primary)',
+                    isIconsOnly ? 'justify-center px-0' : '',
+                  ]"
+                  :title="isIconsOnly ? item.label : undefined"
+                  @click="toggleSubmenu(item.label)"
+                >
+                  <span class="flex min-w-0 items-center gap-2.5">
+                    <UIcon v-if="item.icon" :name="item.icon" class="size-4 shrink-0" />
+                    <span v-if="!isIconsOnly" class="truncate">{{ item.label }}</span>
+                  </span>
+                  <UIcon
+                    v-if="!isIconsOnly"
+                    :name="
+                      openSubmenus[item.label] || isItemActive(item)
+                        ? 'i-lucide-chevron-down'
+                        : 'i-lucide-chevron-right'
+                    "
+                    class="size-3.5 shrink-0"
+                  />
+                </button>
+
+                <ul
+                  v-if="!isIconsOnly"
+                  v-show="openSubmenus[item.label] || isItemActive(item)"
+                  class="mt-0.5 space-y-0.5 pl-7"
+                >
+                  <li v-for="child in item.children" :key="child.label">
+                    <button
+                      v-if="child.action"
+                      type="button"
+                      class="flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-(--fg-muted) transition-colors hover:bg-(--bg-subtle)/60 hover:text-(--fg-primary)"
+                      @click="handleNavAction(child)"
+                    >
+                      {{ child.label }}
+                    </button>
+                    <NuxtLink
+                      v-else-if="child.to"
+                      :to="child.to"
+                      class="flex items-center rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors"
+                      :class="
+                        isRouteActive(child.to)
+                          ? 'text-primary bg-(--bg-subtle)/80'
+                          : 'text-(--fg-muted) hover:bg-(--bg-subtle)/60 hover:text-(--fg-primary)'
+                      "
+                    >
+                      <span class="truncate">{{ child.label }}</span>
+                    </NuxtLink>
+                  </li>
+                </ul>
+              </template>
+
+              <!-- Direct link item -->
               <NuxtLink
+                v-else-if="item.to"
                 :to="item.to"
                 class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors"
                 :class="[
                   isRouteActive(item.to)
-                    ? 'bg-(--bg-subtle) text-(--fg-primary)'
+                    ? 'bg-(--bg-subtle) text-primary'
                     : 'text-(--fg-muted) hover:bg-(--bg-subtle)/60 hover:text-(--fg-primary)',
                   isIconsOnly ? 'justify-center px-0' : '',
                 ]"
                 :title="isIconsOnly ? item.label : undefined"
               >
-                <UIcon :name="item.icon" class="size-4 shrink-0" />
+                <UIcon v-if="item.icon" :name="item.icon" class="size-4 shrink-0" />
                 <span v-if="!isIconsOnly" class="truncate">{{ item.label }}</span>
               </NuxtLink>
             </li>
@@ -267,8 +362,50 @@ onBeforeUnmount(() => {
             {{ group.label }}
           </p>
           <ul class="space-y-0.5">
-            <li v-for="item in group.items" :key="item.to">
+            <li v-for="item in group.items" :key="item.label">
+              <template v-if="item.children?.length">
+                <button
+                  type="button"
+                  class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-(--fg-muted) hover:bg-(--bg-subtle)/60 hover:text-(--fg-primary)"
+                  @click="toggleSubmenu(item.label)"
+                >
+                  <span class="flex items-center gap-2.5">
+                    <UIcon v-if="item.icon" :name="item.icon" class="size-4 shrink-0" />
+                    <span>{{ item.label }}</span>
+                  </span>
+                  <UIcon
+                    :name="
+                      openSubmenus[item.label] ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'
+                    "
+                    class="size-3.5"
+                  />
+                </button>
+                <ul v-show="openSubmenus[item.label]" class="mt-0.5 space-y-0.5 pl-7">
+                  <li v-for="child in item.children" :key="child.label">
+                    <button
+                      v-if="child.action"
+                      type="button"
+                      class="flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-(--fg-muted)"
+                      @click="
+                        handleNavAction(child)
+                        appStore.setMobileSidebarOpen(false)
+                      "
+                    >
+                      {{ child.label }}
+                    </button>
+                    <NuxtLink
+                      v-else-if="child.to"
+                      :to="child.to"
+                      class="flex items-center rounded-lg px-2.5 py-1.5 text-xs font-medium text-(--fg-muted)"
+                      @click="appStore.setMobileSidebarOpen(false)"
+                    >
+                      {{ child.label }}
+                    </NuxtLink>
+                  </li>
+                </ul>
+              </template>
               <NuxtLink
+                v-else-if="item.to"
                 :to="item.to"
                 class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors"
                 :class="
@@ -278,7 +415,7 @@ onBeforeUnmount(() => {
                 "
                 @click="appStore.setMobileSidebarOpen(false)"
               >
-                <UIcon :name="item.icon" class="size-4 shrink-0" />
+                <UIcon v-if="item.icon" :name="item.icon" class="size-4 shrink-0" />
                 <span>{{ item.label }}</span>
               </NuxtLink>
             </li>
