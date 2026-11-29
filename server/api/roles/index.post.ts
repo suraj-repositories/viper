@@ -2,13 +2,14 @@ import { eq } from 'drizzle-orm'
 import { createRoleSchema } from '#shared/schemas/rbac'
 import { getDb, withTransaction } from '../../db'
 import { rolePermissions, roles } from '../../db/schema'
+import { AuditService } from '../../services/audit'
 import { AppError, defineSafeEventHandler } from '../../utils/error-handler'
 import { requirePermission } from '../../utils/rbac'
 import { sendSuccess } from '../../utils/response'
 import { readValidatedBodyWithZod } from '../../utils/validation'
 
 export default defineSafeEventHandler(async (event) => {
-  await requirePermission(event, 'roles:manage')
+  const { session } = await requirePermission(event, 'roles:manage')
   const body = await readValidatedBodyWithZod(event, createRoleSchema)
   const slug =
     body.slug ||
@@ -49,6 +50,16 @@ export default defineSafeEventHandler(async (event) => {
 
     return role
   })
+
+  if (created) {
+    await AuditService.logFromEvent(event, {
+      actorId: session.userId,
+      action: 'role.created',
+      resource: 'role',
+      resourceId: created.id,
+      metadata: { name: created.name, slug: created.slug },
+    })
+  }
 
   return sendSuccess(event, created, { statusCode: 201, message: 'Role created.' })
 })
