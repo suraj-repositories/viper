@@ -13,17 +13,15 @@ node_modules
 logs
 *.log
 
-# Environment variables
+# Misc
+.DS_Store
+.fleet
+.idea
+
+# Local env files
 .env
 .env.*
 !.env.example
-
-# OS & Editor files
-.DS_Store
-Thumbs.db
-.vscode/*
-!.vscode/extensions.json
-.idea
 
 # Project planning files (local only)
 plan.txt
