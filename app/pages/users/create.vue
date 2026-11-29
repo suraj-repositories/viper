@@ -69,7 +69,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader title="Create User" subtitle="Add a new user account and assign roles." />
 
     <form

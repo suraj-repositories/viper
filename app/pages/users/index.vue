@@ -208,7 +208,7 @@ const statusOptions = [
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader title="Users" subtitle="Manage user accounts, roles, and access status.">
       <template #secondary>
         <UButton

@@ -72,7 +72,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-4xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader
       title="Create Role"
       subtitle="Define a new custom role and assign permissions."

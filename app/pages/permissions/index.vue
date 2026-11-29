@@ -84,7 +84,7 @@ async function toggleMatrixCell(roleId: string, permissionId: string, checked: b
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader
       title="Permissions Matrix"
       subtitle="View and toggle permissions across all roles."

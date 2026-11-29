@@ -50,7 +50,7 @@ function exportReport() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader
       title="Analytics"
       subtitle="Deep-dive growth, traffic, and geographic distribution metrics."

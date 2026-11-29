@@ -83,7 +83,7 @@ async function sendTestEmail() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-4xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader
       title="Application Settings"
       subtitle="Configure global branding, registration, defaults, SMTP, and maintenance mode."

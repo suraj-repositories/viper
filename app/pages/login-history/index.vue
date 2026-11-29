@@ -48,7 +48,7 @@ const columns: DataTableColumn<LoginRow>[] = [
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader
       title="Login History"
       subtitle="Recent authentication attempts, IP addresses, and security statuses."

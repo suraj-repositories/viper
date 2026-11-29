@@ -45,7 +45,7 @@ async function deleteNotification(id: string) {
 </script>
 
 <template>
-  <div class="mx-auto max-w-4xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader
       title="Notifications"
       subtitle="Stay updated on security alerts, system events, and account activity."

@@ -76,7 +76,7 @@ const resourceOptions = [
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader
       title="Audit Logs"
       subtitle="System-wide security and administrative activity trail."

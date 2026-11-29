@@ -164,7 +164,7 @@ onBeforeUnmount(() => {
   <div class="flex min-h-screen bg-(--bg-surface) text-(--fg-primary)">
     <!-- Desktop Sidebar -->
     <aside
-      class="hidden shrink-0 flex-col border-r border-(--border-default) bg-(--bg-elevated) transition-all duration-200 lg:flex"
+      class="fixed inset-y-0 left-0 z-30 hidden shrink-0 flex-col border-r border-(--border-default) bg-(--bg-elevated) transition-all duration-200 lg:flex"
       :class="isIconsOnly ? 'w-16' : 'w-64'"
     >
       <!-- Workspace Selector -->
@@ -288,7 +288,10 @@ onBeforeUnmount(() => {
     </AppDrawer>
 
     <!-- Main Area -->
-    <div class="flex min-w-0 flex-1 flex-col">
+    <div
+      class="flex min-w-0 flex-1 flex-col transition-all duration-200"
+      :class="isIconsOnly ? 'lg:pl-16' : 'lg:pl-64'"
+    >
       <header
         class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-(--border-default) bg-(--bg-surface)/90 px-4 backdrop-blur"
       >
@@ -355,7 +358,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <main class="flex-1 p-6">
+      <main class="flex-1 p-4 sm:p-5">
         <slot />
       </main>
     </div>

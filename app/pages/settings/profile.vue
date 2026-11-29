@@ -79,7 +79,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader
       title="Profile Settings"
       subtitle="Manage your personal information, avatar, and regional preferences."

@@ -42,7 +42,7 @@ async function savePreferences() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader
       title="Notification Preferences"
       subtitle="Control how and when you receive email and in-app notifications."

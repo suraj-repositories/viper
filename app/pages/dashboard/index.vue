@@ -74,7 +74,7 @@ const displayName = computed(
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl space-y-6">
+  <div class="w-full space-y-6">
     <!-- Welcome Banner -->
     <div
       class="flex flex-col gap-4 rounded-xl border border-(--border-default) bg-(--bg-elevated) p-6 sm:flex-row sm:items-center sm:justify-between"

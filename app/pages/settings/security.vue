@@ -191,7 +191,7 @@ async function confirmDeleteAccount() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-4xl space-y-6">
+  <div class="w-full space-y-6">
     <AppPageHeader
       title="Security Settings"
       subtitle="Manage your password, two-factor authentication, connected accounts, and active sessions."

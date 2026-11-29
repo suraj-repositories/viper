@@ -88,7 +88,7 @@ const sidebarStyles: Array<{ value: SidebarStyle; label: string }> = [
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl space-y-6 p-6">
+  <div class="w-full space-y-6 p-6">
     <AppPageHeader
       title="Appearance"
       subtitle="Customize theme palette, color mode, typography, radius, and layout density."
