@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { geoNaturalEarth1, geoPath } from 'd3-geo'
+import { geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from 'd3-geo'
 import { feature } from 'topojson-client'
-import type { Topology, GeometryCollection } from 'topojson-specification'
 import worldAtlas from 'world-atlas/countries-110m.json'
+
+interface GeoFeatureItem {
+  id?: string | number
+  properties?: { name?: string }
+  geometry: GeoPermissibleObjects
+}
+
+interface GeoFeatureCollection {
+  features: GeoFeatureItem[]
+}
 
 export interface MapMarker {
   id: string
@@ -42,14 +51,14 @@ const projection = geoNaturalEarth1()
 const pathGenerator = geoPath(projection)
 
 const countries = computed(() => {
-  const topology = worldAtlas as unknown as Topology<{
-    countries: GeometryCollection<{ name?: string }>
-  }>
-  const geo = feature(topology, topology.objects.countries)
+  const topology = worldAtlas as unknown as Parameters<typeof feature>[0] & {
+    objects: { countries: Parameters<typeof feature>[1] }
+  }
+  const geo = feature(topology, topology.objects.countries) as unknown as GeoFeatureCollection
   return geo.features.map((f) => ({
     id: String(f.id ?? ''),
     name: f.properties?.name ?? 'Unknown',
-    d: pathGenerator(f) ?? '',
+    d: pathGenerator(f as unknown as GeoPermissibleObjects) ?? '',
   }))
 })
 
