@@ -6,7 +6,7 @@ definePageMeta({
 
 const authStore = useAuthStore()
 const range = ref<'7d' | '30d' | '90d'>('30d')
-const useDemo = ref(false)
+const useDemo = ref(true)
 
 interface DashboardStatsResponse {
   success: boolean

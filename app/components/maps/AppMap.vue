@@ -32,14 +32,20 @@ const props = withDefaults(
     choropleth?: ChoroplethEntry[]
     loading?: boolean
     height?: number
+    exportable?: boolean
+    exportFilename?: string
   }>(),
   {
     markers: () => [],
     choropleth: () => [],
     loading: false,
     height: 320,
+    exportable: true,
+    exportFilename: 'viper-map',
   },
 )
+
+const svgRef = ref<SVGSVGElement | null>(null)
 
 const width = 800
 const heightViewBox = 400
@@ -93,6 +99,21 @@ function getCountryOpacity(name: string): number | undefined {
   if (val === undefined) return undefined
   return 0.25 + (val / maxChoropleth.value) * 0.7
 }
+
+function downloadSvg() {
+  if (import.meta.server || !svgRef.value) return
+  const serializer = new XMLSerializer()
+  const svgString = serializer.serializeToString(svgRef.value)
+  const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `${props.exportFilename}.svg`
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
 </script>
 
 <template>
@@ -103,7 +124,20 @@ function getCountryOpacity(name: string): number | undefined {
       :style="{ height: `${height}px` }"
       @mouseleave="hovered = null"
     >
+      <div v-if="exportable" class="absolute top-2.5 right-2.5 z-10 flex items-center gap-1">
+        <UButton
+          size="xs"
+          variant="soft"
+          color="neutral"
+          icon="i-lucide-file-code"
+          aria-label="Download map as SVG"
+          @click="downloadSvg"
+        >
+          SVG
+        </UButton>
+      </div>
       <svg
+        ref="svgRef"
         :viewBox="`0 0 ${width} ${heightViewBox}`"
         class="h-full w-full select-none"
         role="img"

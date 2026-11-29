@@ -45,18 +45,23 @@ const props = withDefaults(
     height?: number
     loading?: boolean
     showLegend?: boolean
+    exportable?: boolean
+    exportFilename?: string
   }>(),
   {
     variant: 'line',
     height: 260,
     loading: false,
     showLegend: true,
+    exportable: true,
+    exportFilename: 'viper-chart',
   },
 )
 
 const colorMode = useColorMode()
+const containerRef = ref<HTMLElement | null>(null)
 
-const palette = ['#2563eb', '#059669', '#7c3aed', '#ea580c', '#e11d48', '#0891b2']
+const palette = ['#ea580c', '#059669', '#2563eb', '#7c3aed', '#e11d48', '#0891b2']
 
 const isDark = computed(() => colorMode.value === 'dark')
 const gridColor = computed(() => (isDark.value ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'))
@@ -153,16 +158,96 @@ const lineOptions = computed(() => chartOptions.value as ChartOptions<'line'>)
 const barOptions = computed(() => chartOptions.value as ChartOptions<'bar'>)
 const doughnutOptions = computed(() => chartOptions.value as ChartOptions<'doughnut'>)
 const pieOptions = computed(() => chartOptions.value as ChartOptions<'pie'>)
+
+function triggerDownload(url: string, filename: string) {
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+function getExportDataUrl(): { dataUrl: string; width: number; height: number } | null {
+  const canvas = containerRef.value?.querySelector('canvas')
+  if (!canvas) return null
+
+  const offscreen = document.createElement('canvas')
+  offscreen.width = canvas.width
+  offscreen.height = canvas.height
+  const ctx = offscreen.getContext('2d')
+  if (!ctx) return null
+
+  ctx.fillStyle = isDark.value ? '#0a0a0a' : '#ffffff'
+  ctx.fillRect(0, 0, offscreen.width, offscreen.height)
+  ctx.drawImage(canvas, 0, 0)
+
+  return {
+    dataUrl: offscreen.toDataURL('image/png'),
+    width: offscreen.width,
+    height: offscreen.height,
+  }
+}
+
+function downloadPng() {
+  if (import.meta.server) return
+  const exported = getExportDataUrl()
+  if (!exported) return
+  triggerDownload(exported.dataUrl, `${props.exportFilename}-${props.variant}.png`)
+}
+
+function downloadSvg() {
+  if (import.meta.server) return
+  const exported = getExportDataUrl()
+  if (!exported) return
+
+  const bg = isDark.value ? '#0a0a0a' : '#ffffff'
+  const svg = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${exported.width}" height="${exported.height}" viewBox="0 0 ${exported.width} ${exported.height}">`,
+    `<rect width="100%" height="100%" fill="${bg}" />`,
+    `<image href="${exported.dataUrl}" width="${exported.width}" height="${exported.height}" />`,
+    '</svg>',
+  ].join('')
+
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  triggerDownload(url, `${props.exportFilename}-${props.variant}.svg`)
+  URL.revokeObjectURL(url)
+}
 </script>
 
 <template>
   <AppLoadingSkeleton v-if="loading" preset="chart" />
   <ClientOnly v-else>
-    <div class="relative w-full" :style="{ height: `${height}px` }">
-      <Bar v-if="variant === 'bar'" :data="barData" :options="barOptions" />
-      <Doughnut v-else-if="variant === 'donut'" :data="doughnutData" :options="doughnutOptions" />
-      <Pie v-else-if="variant === 'pie'" :data="pieData" :options="pieOptions" />
-      <Line v-else :data="lineData" :options="lineOptions" />
+    <div ref="containerRef" class="space-y-2">
+      <div v-if="exportable && variant !== 'sparkline'" class="flex items-center justify-end gap-1">
+        <UButton
+          size="xs"
+          variant="ghost"
+          color="neutral"
+          icon="i-lucide-image"
+          aria-label="Download chart as PNG"
+          @click="downloadPng"
+        >
+          PNG
+        </UButton>
+        <UButton
+          size="xs"
+          variant="ghost"
+          color="neutral"
+          icon="i-lucide-file-code"
+          aria-label="Download chart as SVG"
+          @click="downloadSvg"
+        >
+          SVG
+        </UButton>
+      </div>
+      <div class="relative w-full" :style="{ height: `${height}px` }">
+        <Bar v-if="variant === 'bar'" :data="barData" :options="barOptions" />
+        <Doughnut v-else-if="variant === 'donut'" :data="doughnutData" :options="doughnutOptions" />
+        <Pie v-else-if="variant === 'pie'" :data="pieData" :options="pieOptions" />
+        <Line v-else :data="lineData" :options="lineOptions" />
+      </div>
     </div>
     <template #fallback>
       <AppLoadingSkeleton preset="chart" />

@@ -12,7 +12,7 @@ export default defineSafeEventHandler(async (event) => {
 
   const query = getQuery(event)
   const range = query.range === '7d' || query.range === '90d' ? query.range : '30d'
-  const useDemo = query.demo === 'true'
+  const useDemo = query.demo !== 'false'
 
   if (useDemo) {
     return sendSuccess(event, {
