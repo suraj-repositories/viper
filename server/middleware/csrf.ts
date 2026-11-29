@@ -1,5 +1,5 @@
 import { defineEventHandler, getHeader, getMethod, getRequestURL } from 'h3'
-import { sendError } from './response'
+import { sendError } from '../utils/response'
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 

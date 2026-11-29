@@ -1,12 +1,12 @@
 import { scryptSync, timingSafeEqual } from 'node:crypto'
-import { hash as argon2Hash, verify as argon2Verify, Algorithm } from '@node-rs/argon2'
+import { hash as argon2Hash, verify as argon2Verify } from '@node-rs/argon2'
 
 const ARGON2_OPTIONS = {
-  algorithm: Algorithm.Argon2id,
+  algorithm: 2, // Argon2id
   memoryCost: 19_456, // 19 MiB (OWASP minimum)
   timeCost: 2,
   parallelism: 1,
-}
+} as const
 
 /**
  * Hashes a plain-text password using Argon2id.
