@@ -4,81 +4,167 @@ definePageMeta({
   middleware: 'auth',
 })
 
-const modalOpen = ref(false)
-const drawerOpen = ref(false)
+const componentPages = [
+  {
+    slug: 'accordions',
+    title: 'Accordions',
+    icon: 'i-lucide-chevrons-down-up',
+    description:
+      'Collapsible accordion panels with expand/collapse states and keyboard navigation.',
+  },
+  {
+    slug: 'alerts',
+    title: 'Alerts',
+    icon: 'i-lucide-alert-triangle',
+    description: 'Contextual alert banners (info, success, warning, error) with dismiss actions.',
+  },
+  {
+    slug: 'badges',
+    title: 'Badges',
+    icon: 'i-lucide-tag',
+    description: 'Status and count badges in pill and standard styles with theme color variants.',
+  },
+  {
+    slug: 'breadcrumb',
+    title: 'Breadcrumb',
+    icon: 'i-lucide-chevron-right',
+    description: 'Reusable breadcrumb navigation with custom separators and icon support.',
+  },
+  {
+    slug: 'buttons',
+    title: 'Buttons',
+    icon: 'i-lucide-mouse-pointer-click',
+    description: 'Solid, outline, ghost, and icon button variants across sizes and loading states.',
+  },
+  {
+    slug: 'cards',
+    title: 'Cards',
+    icon: 'i-lucide-square',
+    description: 'Flexible card containers with header, body, footer, and media slots.',
+  },
+  {
+    slug: 'collapse',
+    title: 'Collapse',
+    icon: 'i-lucide-unfold-vertical',
+    description: 'Standalone show/hide collapsible sections for content blocks.',
+  },
+  {
+    slug: 'dropdowns',
+    title: 'Dropdowns',
+    icon: 'i-lucide-chevron-down-square',
+    description: 'Accessible dropdown menus with click triggers, dividers, and item states.',
+  },
+  {
+    slug: 'embed-video',
+    title: 'Embed Video',
+    icon: 'i-lucide-video',
+    description: 'Responsive aspect-ratio locked embedded video containers for media.',
+  },
+  {
+    slug: 'grid',
+    title: 'Grid',
+    icon: 'i-lucide-layout-grid',
+    description: 'Responsive layout grid examples showcasing column spans and gutters.',
+  },
+  {
+    slug: 'images',
+    title: 'Images',
+    icon: 'i-lucide-image',
+    description: 'Image utilities covering responsive scaling, rounded corners, and fallbacks.',
+  },
+  {
+    slug: 'list-group',
+    title: 'List Group',
+    icon: 'i-lucide-list',
+    description: 'Structured list group components with active, disabled, and interactive rows.',
+  },
+  {
+    slug: 'modals',
+    title: 'Modals',
+    icon: 'i-lucide-app-window',
+    description: 'Modal dialogs with backdrop handling, close buttons, and size variants.',
+  },
+  {
+    slug: 'placeholders',
+    title: 'Placeholders',
+    icon: 'i-lucide-loader',
+    description: 'Skeleton/placeholder loading blocks for text, avatars, and cards.',
+  },
+  {
+    slug: 'pagination',
+    title: 'Pagination',
+    icon: 'i-lucide-ellipsis',
+    description: 'Page navigation controls with previous/next buttons and active indicators.',
+  },
+  {
+    slug: 'popovers',
+    title: 'Popovers',
+    icon: 'i-lucide-message-square',
+    description: 'Floating popover containers triggered on click with directional placement.',
+  },
+  {
+    slug: 'progress',
+    title: 'Progress',
+    icon: 'i-lucide-sliders-horizontal',
+    description: 'Linear progress bars and indicators with percentage and value states.',
+  },
+  {
+    slug: 'scrollspy',
+    title: 'Scrollspy',
+    icon: 'i-lucide-scroll-text',
+    description: 'Scrollspy navigation that highlights active section links as the user scrolls.',
+  },
+  {
+    slug: 'spinners',
+    title: 'Spinners',
+    icon: 'i-lucide-refresh-cw',
+    description: 'Loading spinners and indicators in multiple sizes and theme color variants.',
+  },
+  {
+    slug: 'tabs',
+    title: 'Tabs',
+    icon: 'i-lucide-folder-kanban',
+    description: 'Tabbed interfaces with active tab styling and switchable tab panels.',
+  },
+  {
+    slug: 'tooltips',
+    title: 'Tooltips',
+    icon: 'i-lucide-info',
+    description: 'Lightweight hover/focus tooltips with clean directional positioning.',
+  },
+]
 </script>
 
 <template>
   <div class="w-full space-y-6">
     <AppPageHeader
       title="UI Components"
-      subtitle="Core Viper design system components, badges, avatars, modals, and loading skeletons."
+      subtitle="Explore all 21 interactive Viper design system component pages."
     />
 
-    <div class="grid gap-5 lg:grid-cols-2">
-      <div class="space-y-4 rounded-xl border border-(--border-default) bg-(--bg-surface) p-5">
-        <h3 class="text-sm font-semibold">Status Badges & Avatars</h3>
-        <div class="flex flex-wrap items-center gap-2">
-          <AppStatusBadge status="active" label="Active" />
-          <AppStatusBadge status="pending" label="Pending" />
-          <AppStatusBadge status="suspended" label="Suspended" />
-          <AppStatusBadge status="error" label="Error" />
-          <AppStatusBadge status="inactive" label="Inactive" />
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <NuxtLink
+        v-for="item in componentPages"
+        :key="item.slug"
+        :to="`/general/components/${item.slug}`"
+        class="group flex flex-col justify-between rounded-xl border border-(--border-default) bg-(--bg-surface) p-5 transition-colors hover:border-primary/60 hover:bg-(--bg-elevated)"
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div
+              class="flex size-9 items-center justify-center rounded-lg bg-(--bg-subtle) text-primary"
+            >
+              <UIcon :name="item.icon" class="size-4.5" />
+            </div>
+            <UIcon
+              name="i-lucide-arrow-up-right"
+              class="size-4 text-(--fg-muted) transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+            />
+          </div>
+          <h2 class="text-sm font-semibold text-(--fg-primary)">{{ item.title }}</h2>
+          <p class="text-xs leading-relaxed text-(--fg-muted)">{{ item.description }}</p>
         </div>
-        <div class="flex flex-wrap items-center gap-4 pt-2">
-          <AppAvatar name="Alice Johnson" size="sm" status="online" />
-          <AppAvatar name="Bob Smith" size="md" status="away" />
-          <AppAvatar name="Clara Chen" size="lg" status="offline" />
-        </div>
-      </div>
-
-      <div class="space-y-4 rounded-xl border border-(--border-default) bg-(--bg-surface) p-5">
-        <h3 class="text-sm font-semibold">Overlays (Modal & Drawer)</h3>
-        <p class="text-xs text-(--fg-muted)">
-          Accessible dialog and slide-over drawer components with keyboard escape support.
-        </p>
-        <div class="flex flex-wrap gap-2">
-          <UButton color="primary" size="sm" @click="modalOpen = true">Open Modal</UButton>
-          <UButton color="neutral" variant="outline" size="sm" @click="drawerOpen = true">
-            Open Drawer
-          </UButton>
-        </div>
-      </div>
-
-      <div class="space-y-4 rounded-xl border border-(--border-default) bg-(--bg-surface) p-5">
-        <h3 class="text-sm font-semibold">Empty State</h3>
-        <AppEmptyState
-          icon="i-lucide-inbox"
-          title="No items found"
-          description="Try creating a new record or clearing active filters."
-        />
-      </div>
-
-      <div class="space-y-4 rounded-xl border border-(--border-default) bg-(--bg-surface) p-5">
-        <h3 class="text-sm font-semibold">Loading Skeletons</h3>
-        <AppLoadingSkeleton preset="card" />
-        <AppLoadingSkeleton preset="text" />
-      </div>
+      </NuxtLink>
     </div>
-
-    <AppModal
-      v-model:open="modalOpen"
-      title="Sample Modal"
-      description="Clean accessible dialog powered by AppModal."
-    >
-      <p class="text-sm text-(--fg-secondary)">
-        Modals support header, body, and footer slots across sm, md, and lg sizes.
-      </p>
-    </AppModal>
-
-    <AppDrawer
-      v-model:open="drawerOpen"
-      title="Sample Drawer"
-      description="Slide-over panel for detail views."
-    >
-      <p class="text-sm text-(--fg-secondary)">
-        Use AppDrawer for inspecting audit metadata, contacts, or filter panels.
-      </p>
-    </AppDrawer>
   </div>
 </template>
