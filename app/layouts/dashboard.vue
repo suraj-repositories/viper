@@ -225,7 +225,10 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Navigation Groups -->
-      <nav class="flex-1 space-y-4 overflow-y-auto p-3" aria-label="Dashboard navigation">
+      <nav
+        class="sidebar-scroll flex-1 space-y-4 overflow-y-auto p-3"
+        aria-label="Dashboard navigation"
+      >
         <div v-for="group in navGroups" :key="group.key" class="space-y-1">
           <button
             v-if="!isIconsOnly"
@@ -324,7 +327,11 @@ onBeforeUnmount(() => {
 
       <!-- Sidebar Footer User Profile -->
       <div class="border-t border-(--border-default) p-3">
-        <UDropdownMenu :items="userMenuItems">
+        <UDropdownMenu
+          :items="userMenuItems"
+          :content="{ align: 'start', side: 'top' }"
+          :ui="{ content: 'min-w-64 p-1.5', item: 'px-2.5 py-2' }"
+        >
           <button
             type="button"
             class="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-(--bg-subtle)"
@@ -451,7 +458,6 @@ onBeforeUnmount(() => {
             aria-label="Toggle sidebar"
             @click="appStore.toggleSidebar()"
           />
-          <AppBreadcrumb class="hidden sm:flex" />
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -487,7 +493,11 @@ onBeforeUnmount(() => {
             aria-label="Keyboard shortcuts"
             @click="shortcutsModalOpen = true"
           />
-          <UDropdownMenu :items="userMenuItems">
+          <UDropdownMenu
+            :items="userMenuItems"
+            :content="{ align: 'end' }"
+            :ui="{ content: 'min-w-64 p-1.5', item: 'px-2.5 py-2' }"
+          >
             <UButton variant="ghost" color="neutral" size="xs" class="px-1.5">
               <AppAvatar :src="authStore.profile?.avatarUrl" :name="userDisplayName" size="xs" />
             </UButton>
