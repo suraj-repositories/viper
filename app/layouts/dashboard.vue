@@ -171,6 +171,11 @@ function handleNavAction(item: ViperNavItem) {
   }
 }
 
+function handleMobileNavAction(item: ViperNavItem) {
+  handleNavAction(item)
+  appStore.setMobileSidebarOpen(false)
+}
+
 async function toggleFullscreen() {
   if (!import.meta.client) return
   if (!document.fullscreenElement) {
@@ -406,10 +411,7 @@ onBeforeUnmount(() => {
                       v-if="child.action"
                       type="button"
                       class="flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-(--fg-muted)"
-                      @click="
-                        handleNavAction(child)
-                        appStore.setMobileSidebarOpen(false)
-                      "
+                      @click="handleMobileNavAction(child)"
                     >
                       {{ child.label }}
                     </button>

@@ -7,6 +7,11 @@ definePageMeta({
 const toast = useAppToast()
 const confirmOpen = ref(false)
 const paletteOpen = ref(false)
+
+function handleConfirmAction() {
+  confirmOpen.value = false
+  toast.success({ title: 'Confirmed action' })
+}
 </script>
 
 <template>
@@ -75,10 +80,7 @@ const paletteOpen = ref(false)
       description="This is a demonstration confirmation dialog with destructive styling."
       confirm-label="Confirm"
       destructive
-      @confirm="
-        confirmOpen = false
-        toast.success({ title: 'Confirmed action' })
-      "
+      @confirm="handleConfirmAction"
     />
 
     <AppCommandPalette v-model:open="paletteOpen" />
