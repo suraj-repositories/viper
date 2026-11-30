@@ -718,9 +718,9 @@ function toggleFriendConnection(friend: FriendItem) {
         <div
           v-for="friend in filteredFriends"
           :key="friend.id"
-          class="group flex flex-col justify-between gap-4 rounded-xl border border-(--border-default) bg-(--bg-surface) p-5 transition-all hover:border-primary/40 hover:shadow-sm"
+          class="group flex flex-col justify-between gap-4 rounded-xl border border-(--border-default) bg-(--bg-surface) transition-all"
         >
-          <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start justify-between gap-3 px-3 pt-3">
             <div class="flex min-w-0 items-start gap-3">
               <AppAvatar :name="friend.name" size="md" :status="friend.status" />
               <div class="min-w-0 flex-1 space-y-0.5">
@@ -748,7 +748,7 @@ function toggleFriendConnection(friend: FriendItem) {
           </div>
 
           <div
-            class="flex items-center justify-between gap-2 border-t border-(--border-default) pt-3"
+            class="flex items-center justify-between gap-2 border-t border-(--border-default) p-3"
           >
             <UButton
               size="xs"

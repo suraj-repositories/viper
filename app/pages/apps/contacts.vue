@@ -102,9 +102,9 @@ function openDetail(contact: ContactItem) {
       <div
         v-for="contact in filteredContacts"
         :key="contact.id"
-        class="flex flex-col justify-between gap-4 rounded-xl border border-(--border-default) bg-(--bg-surface) p-4"
+        class="flex flex-col justify-between gap-4 rounded-xl border border-(--border-default) bg-(--bg-surface)"
       >
-        <div class="flex items-start gap-3">
+        <div class="flex items-start gap-3 px-3 pt-4">
           <AppAvatar :name="contact.name" size="md" :status="contact.status" />
           <div class="min-w-0">
             <p class="truncate text-sm font-semibold">{{ contact.name }}</p>
@@ -113,12 +113,12 @@ function openDetail(contact: ContactItem) {
           </div>
         </div>
 
-        <div class="space-y-1 text-xs text-(--fg-secondary)">
+        <div class="space-y-1 text-xs text-(--fg-secondary) px-3">
           <p class="truncate">{{ contact.email }}</p>
           <p class="truncate text-(--fg-muted)">{{ contact.phone }}</p>
         </div>
 
-        <div class="flex items-center justify-between border-t border-(--border-default) pt-3">
+        <div class="flex items-center justify-between border-t border-(--border-default) p-3">
           <UButton size="xs" variant="ghost" color="neutral" @click="openDetail(contact)">
             View Details
           </UButton>

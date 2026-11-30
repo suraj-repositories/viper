@@ -18,7 +18,7 @@ const modes = [
     />
 
     <template #content>
-      <div class="w-64 space-y-4 p-4">
+      <div class="w-84 space-y-4 p-4">
         <div>
           <p class="mb-2 text-xs font-medium text-(--fg-muted) uppercase">Mode</p>
           <div class="grid grid-cols-3 gap-1.5">

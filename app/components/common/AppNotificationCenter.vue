@@ -34,6 +34,9 @@ const unreadCount = computed(() => props.notifications.filter((n) => !n.readAt).
       :text="unreadCount > 0 ? String(unreadCount) : undefined"
       :show="unreadCount > 0"
       color="error"
+      :ui="{
+        base: 'w-[16px] h-[16px] top-[5px] left-[9px] text-[10px]',
+      }"
     >
       <UButton
         variant="ghost"

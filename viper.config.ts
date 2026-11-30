@@ -136,6 +136,15 @@ export const viperConfig: ViperConfig = {
       { label: 'Todo List', to: '/apps/todo', icon: 'i-lucide-columns-2' },
       { label: 'Contacts', to: '/apps/contacts', icon: 'i-lucide-map-pin' },
       { label: 'Calendar', to: '/apps/calendar', icon: 'i-lucide-calendar' },
+      {
+        label: 'Events',
+        icon: 'i-lucide-calendar-days',
+        children: [
+          { label: 'Create an Event', to: '/apps/events/create' },
+          { label: 'Event Detail', to: '/apps/events/q3-planning-workshop' },
+          { label: 'Event List', to: '/apps/events' },
+        ],
+      },
     ],
     general: [
       {

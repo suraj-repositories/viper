@@ -354,7 +354,7 @@ onBeforeUnmount(() => {
         <UDropdownMenu
           :items="userMenuItems"
           :content="{ align: 'start', side: 'top' }"
-          :ui="{ content: 'min-w-64 p-1.5', item: 'px-2.5 py-2' }"
+          :ui="{ content: 'min-w-64', item: 'px-2.5 py-2' }"
         >
           <button
             type="button"
@@ -517,7 +517,7 @@ onBeforeUnmount(() => {
           <UDropdownMenu
             :items="userMenuItems"
             :content="{ align: 'end' }"
-            :ui="{ content: 'min-w-64 p-1.5', item: 'px-2.5 py-2' }"
+            :ui="{ content: 'min-w-54', item: 'px-2.5 py-2' }"
           >
             <UButton variant="ghost" color="neutral" size="xs" class="px-1.5">
               <AppAvatar :src="authStore.profile?.avatarUrl" :name="userDisplayName" size="xs" />
