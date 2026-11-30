@@ -70,8 +70,7 @@ function handleRsvp(id: string) {
       <template #primary>
         <NuxtLink
           to="/apps/events/create"
-          class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-90"
-          style="background-color: #5b5ce6"
+          class="bg-primary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-90"
         >
           <UIcon name="i-lucide-plus" class="size-4" />
           <span>Create Event</span>
@@ -130,29 +129,25 @@ function handleRsvp(id: string) {
     <!-- Filter & Search Bar -->
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-wrap items-center gap-2">
-        <button
+        <UButton
           v-for="tab in ['All', 'Meeting', 'Social', 'Workshop'] as const"
           :key="tab"
-          type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
-          :class="
-            selectedType === tab
-              ? 'text-white shadow-xs'
-              : 'border border-(--border-default) bg-(--bg-surface) text-(--fg-secondary) hover:bg-(--bg-subtle)'
-          "
-          :style="selectedType === tab ? { backgroundColor: '#4f46e5' } : undefined"
+          :color="selectedType === tab ? 'primary' : 'neutral'"
+          :variant="selectedType === tab ? 'solid' : 'outline'"
+          size="xs"
+          class="rounded-lg px-3 py-1.5 font-medium"
           @click="selectedType = tab"
         >
           <span>{{ tab }}</span>
           <span
-            class="rounded-full px-1.5 py-0.2 text-[10px] font-semibold"
+            class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
             :class="
               selectedType === tab ? 'bg-white/20 text-white' : 'bg-(--bg-subtle) text-(--fg-muted)'
             "
           >
             {{ typeCounts[tab] }}
           </span>
-        </button>
+        </UButton>
       </div>
 
       <div class="flex items-center gap-2">

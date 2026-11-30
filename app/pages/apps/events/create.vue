@@ -56,10 +56,6 @@ const eventTypes: Array<{
   },
 ]
 
-const selectedEventGradient = computed(
-  () => eventTypes.find((opt) => opt.value === form.type)?.gradient ?? eventTypes[0].gradient,
-)
-
 const formattedSummaryDate = computed(() => {
   if (!form.startDate) return '—'
   const d = new Date(`${form.startDate}T00:00:00`)
