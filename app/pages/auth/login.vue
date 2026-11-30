@@ -6,7 +6,7 @@ const route = useRoute()
 
 const form = reactive({
   identifier: 'user@gmail.com',
-  password: '123456789',
+  password: 'Abc$123#xyZ',
   rememberMe: false,
 })
 
