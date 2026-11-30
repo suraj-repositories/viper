@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-(--bg-surface) text-(--fg-primary)">
+  <div class="flex min-h-screen w-full overflow-x-hidden bg-(--bg-surface) text-(--fg-primary)">
     <!-- Desktop Sidebar -->
     <aside
       class="fixed inset-y-0 left-0 z-30 hidden shrink-0 flex-col border-r border-(--border-default) bg-(--bg-elevated) transition-all duration-200 lg:flex"
@@ -526,7 +526,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <main class="flex-1 p-4 sm:p-5">
+      <main class="min-w-0 flex-1 p-4 sm:p-5">
         <slot />
       </main>
     </div>

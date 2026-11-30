@@ -150,7 +150,9 @@ const lineData = [
     </div>
 
     <div class="grid gap-5 lg:grid-cols-2">
-      <div class="rounded-xl border border-(--border-default) bg-(--bg-surface) p-5">
+      <div
+        class="min-w-0 overflow-hidden rounded-xl border border-(--border-default) bg-(--bg-surface) p-4 sm:p-5"
+      >
         <AppChart
           variant="line"
           title="Line Chart Preview"
@@ -161,7 +163,9 @@ const lineData = [
         />
       </div>
 
-      <div class="rounded-xl border border-(--border-default) bg-(--bg-surface) p-5">
+      <div
+        class="min-w-0 overflow-hidden rounded-xl border border-(--border-default) bg-(--bg-surface) p-4 sm:p-5"
+      >
         <AppChart
           variant="bar"
           title="Column Chart Preview"

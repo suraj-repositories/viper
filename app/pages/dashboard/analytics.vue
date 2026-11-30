@@ -56,7 +56,7 @@ function exportReport() {
       subtitle="Deep-dive growth, traffic, and geographic distribution metrics."
     >
       <template #primary>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <UButton
             v-for="opt in ['7d', '30d', '90d'] as const"
             :key="opt"
@@ -83,7 +83,7 @@ function exportReport() {
 
     <div class="grid gap-6 lg:grid-cols-2">
       <section
-        class="rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-5"
+        class="min-w-0 overflow-hidden rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-4 sm:p-5"
       >
         <AppChart
           variant="line"
@@ -100,7 +100,7 @@ function exportReport() {
       </section>
 
       <section
-        class="rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-5"
+        class="min-w-0 overflow-hidden rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-4 sm:p-5"
       >
         <AppChart
           variant="bar"
@@ -117,7 +117,9 @@ function exportReport() {
       </section>
     </div>
 
-    <section class="rounded-xl border border-(--border-default) bg-(--bg-surface) p-5">
+    <section
+      class="min-w-0 overflow-hidden rounded-xl border border-(--border-default) bg-(--bg-surface) p-4 sm:p-5"
+    >
       <h2 class="mb-4 text-sm font-semibold text-(--fg-primary)">Geographic Distribution</h2>
       <AppMap
         :choropleth="stats?.geo.choropleth"

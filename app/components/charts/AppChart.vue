@@ -273,7 +273,7 @@ function downloadSvg() {
 <template>
   <AppLoadingSkeleton v-if="loading" preset="chart" />
   <ClientOnly v-else>
-    <div ref="containerRef" class="space-y-3">
+    <div ref="containerRef" class="w-full min-w-0 space-y-3">
       <div
         v-if="title || (exportable && variant !== 'sparkline')"
         class="flex items-start justify-between gap-3"
@@ -306,7 +306,7 @@ function downloadSvg() {
           </UButton>
         </div>
       </div>
-      <div class="relative w-full" :style="{ height: `${height}px` }">
+      <div class="relative w-full min-w-0 overflow-hidden" :style="{ height: `${height}px` }">
         <Bar v-if="variant === 'bar'" :data="barData" :options="barOptions" />
         <Doughnut v-else-if="variant === 'donut'" :data="doughnutData" :options="doughnutOptions" />
         <Pie v-else-if="variant === 'pie'" :data="pieData" :options="pieOptions" />

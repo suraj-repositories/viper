@@ -165,7 +165,7 @@ const displayName = computed(
       <!-- Charts Row -->
       <div class="grid gap-6 lg:grid-cols-12">
         <section
-          class="rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-5 lg:col-span-7"
+          class="min-w-0 overflow-hidden rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-4 sm:p-5 lg:col-span-7"
         >
           <AppChart
             variant="area"
@@ -182,7 +182,7 @@ const displayName = computed(
         </section>
 
         <section
-          class="rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-5 lg:col-span-5"
+          class="min-w-0 overflow-hidden rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-4 sm:p-5 lg:col-span-5"
         >
           <AppChart
             variant="donut"
@@ -199,7 +199,7 @@ const displayName = computed(
       <!-- Activity & Geo Map Row -->
       <div class="grid gap-6 lg:grid-cols-12">
         <section
-          class="rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-5 lg:col-span-5"
+          class="min-w-0 overflow-hidden rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-4 sm:p-5 lg:col-span-5"
         >
           <AppChart
             variant="bar"
