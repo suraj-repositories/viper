@@ -418,13 +418,11 @@ function toggleFriendConnection(friend: FriendItem) {
         </div>
       </div>
 
-      <div class="px-5 pb-5">
-        <div
-          class="-mt-10 flex flex-col gap-4 sm:-mt-12 sm:flex-row sm:items-end sm:justify-between"
-        >
+      <div class="px-5 pt-3 pb-5">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div
-              class="w-fit rounded-full border-4 border-(--bg-surface) bg-(--bg-surface) shadow-sm"
+              class="-mt-12 w-fit rounded-full border-4 border-(--bg-surface) bg-(--bg-surface) shadow-md sm:-mt-14"
             >
               <AppAvatar
                 :src="form.avatarUrl"
@@ -433,7 +431,7 @@ function toggleFriendConnection(friend: FriendItem) {
                 status="online"
               />
             </div>
-            <div class="space-y-1 pb-1">
+            <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-lg font-semibold text-(--fg-primary)">
                   {{ form.fullName || form.username }}
@@ -720,23 +718,41 @@ function toggleFriendConnection(friend: FriendItem) {
         <div
           v-for="friend in filteredFriends"
           :key="friend.id"
-          class="flex flex-col justify-between gap-3 rounded-xl border border-(--border-default) bg-(--bg-elevated) p-4"
+          class="group flex flex-col justify-between gap-4 rounded-xl border border-(--border-default) bg-(--bg-surface) p-5 transition-all hover:border-primary/40 hover:shadow-sm"
         >
-          <div class="flex items-start gap-3">
-            <AppAvatar :name="friend.name" size="md" :status="friend.status" />
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium text-(--fg-primary)">{{ friend.name }}</p>
-              <p class="truncate text-xs text-(--fg-muted)">{{ friend.title }}</p>
-              <p class="mt-0.5 text-[11px] text-(--fg-muted)">
-                {{ friend.handle }} · {{ friend.mutual }} mutual
-              </p>
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 items-start gap-3">
+              <AppAvatar :name="friend.name" size="md" :status="friend.status" />
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <p class="truncate text-sm font-semibold text-(--fg-primary)">{{ friend.name }}</p>
+                <p class="truncate text-xs text-(--fg-secondary)">{{ friend.title }}</p>
+                <p class="text-[11px] text-(--fg-muted)">
+                  {{ friend.handle }} · {{ friend.mutual }} mutual
+                </p>
+              </div>
             </div>
+            <UBadge
+              :color="
+                friend.status === 'online'
+                  ? 'success'
+                  : friend.status === 'away'
+                    ? 'warning'
+                    : 'neutral'
+              "
+              variant="subtle"
+              size="xs"
+              class="capitalize shrink-0"
+            >
+              {{ friend.status }}
+            </UBadge>
           </div>
 
-          <div class="flex items-center justify-end gap-2 border-t border-(--border-default) pt-3">
+          <div
+            class="flex items-center justify-between gap-2 border-t border-(--border-default) pt-3"
+          >
             <UButton
               size="xs"
-              variant="ghost"
+              variant="outline"
               color="neutral"
               icon="i-lucide-message-square"
               @click="toast.info({ title: `Opening chat with ${friend.name}` })"
@@ -747,6 +763,7 @@ function toggleFriendConnection(friend: FriendItem) {
               size="xs"
               :variant="friend.connected ? 'soft' : 'solid'"
               :color="friend.connected ? 'neutral' : 'primary'"
+              :icon="friend.connected ? 'i-lucide-check' : 'i-lucide-user-plus'"
               @click="toggleFriendConnection(friend)"
             >
               {{ friend.connected ? 'Connected' : 'Connect' }}

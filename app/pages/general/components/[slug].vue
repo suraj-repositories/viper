@@ -219,6 +219,7 @@ const videoAspect = ref<'aspect-video' | 'aspect-[4/3]' | 'aspect-square'>('aspe
 
 // Images state
 const imageErrored = ref(false)
+const brokenImageUrl = ref('/non-existent-preview.png')
 
 // List Group state
 const activeListItem = ref('security')
@@ -702,7 +703,7 @@ const activeTab = ref<'overview' | 'members' | 'settings'>('overview')
         >
           <img
             v-if="!imageErrored"
-            src="/non-existent-preview.png"
+            :src="brokenImageUrl"
             alt="Fallback demo"
             class="hidden"
             @error="imageErrored = true"

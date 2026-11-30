@@ -244,7 +244,8 @@ onBeforeUnmount(() => {
 
       <!-- Navigation Groups -->
       <nav
-        class="sidebar-scroll flex-1 space-y-4 overflow-y-auto p-3"
+        class="sidebar-scroll flex-1 space-y-4 overflow-y-auto"
+        :class="isIconsOnly ? 'px-2 py-3' : 'p-3'"
         aria-label="Dashboard navigation"
       >
         <div v-for="group in navGroups" :key="group.key" class="space-y-1">
@@ -261,23 +262,28 @@ onBeforeUnmount(() => {
             />
           </button>
 
-          <ul v-show="isIconsOnly || openGroups[group.key]" class="space-y-0.5">
+          <ul v-show="isIconsOnly || openGroups[group.key]" class="space-y-1">
             <li v-for="item in group.items" :key="item.label">
               <!-- Parent item with nested children -->
               <template v-if="item.children?.length">
                 <button
                   type="button"
-                  class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors"
+                  class="flex items-center rounded-lg text-xs font-medium transition-colors"
                   :class="[
                     isItemActive(item)
                       ? 'bg-(--bg-subtle) text-primary'
                       : 'text-(--fg-muted) hover:bg-(--bg-subtle)/60 hover:text-(--fg-primary)',
-                    isIconsOnly ? 'justify-center px-0' : '',
+                    isIconsOnly
+                      ? 'mx-auto size-10 justify-center p-0'
+                      : 'w-full justify-between gap-2 px-2.5 py-2',
                   ]"
                   :title="isIconsOnly ? item.label : undefined"
                   @click="toggleSubmenu(item.label)"
                 >
-                  <span class="flex min-w-0 items-center gap-2.5">
+                  <span
+                    class="flex min-w-0 items-center"
+                    :class="isIconsOnly ? 'justify-center' : 'gap-2.5'"
+                  >
                     <UIcon v-if="item.icon" :name="item.icon" class="size-4 shrink-0" />
                     <span v-if="!isIconsOnly" class="truncate">{{ item.label }}</span>
                   </span>
@@ -326,12 +332,12 @@ onBeforeUnmount(() => {
               <NuxtLink
                 v-else-if="item.to"
                 :to="item.to"
-                class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors"
+                class="flex items-center rounded-lg text-xs font-medium transition-colors"
                 :class="[
                   isRouteActive(item.to)
                     ? 'bg-(--bg-subtle) text-primary'
                     : 'text-(--fg-muted) hover:bg-(--bg-subtle)/60 hover:text-(--fg-primary)',
-                  isIconsOnly ? 'justify-center px-0' : '',
+                  isIconsOnly ? 'mx-auto size-10 justify-center p-0' : 'gap-2.5 px-2.5 py-2',
                 ]"
                 :title="isIconsOnly ? item.label : undefined"
               >
