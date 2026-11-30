@@ -86,7 +86,9 @@ function hexToRgba(hex: string, alpha: number): string {
 }
 
 function createVerticalGradient(
-  context: ScriptableContext<'line' | 'bar'>,
+  context: {
+    chart: { ctx: CanvasRenderingContext2D; chartArea?: { top: number; bottom: number } }
+  },
   topColor: string,
   bottomColor: string,
 ) {
