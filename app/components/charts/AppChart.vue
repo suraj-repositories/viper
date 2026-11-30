@@ -13,6 +13,7 @@ import {
   Tooltip,
   type ChartData,
   type ChartOptions,
+  type ScriptableContext,
 } from 'chart.js'
 import { Bar, Doughnut, Line, Pie } from 'vue-chartjs'
 
@@ -42,6 +43,8 @@ const props = withDefaults(
     variant?: ChartVariant
     labels: string[]
     datasets: ChartDatasetInput[]
+    title?: string
+    subtitle?: string
     height?: number
     loading?: boolean
     showLegend?: boolean
@@ -50,6 +53,8 @@ const props = withDefaults(
   }>(),
   {
     variant: 'line',
+    title: undefined,
+    subtitle: undefined,
     height: 260,
     loading: false,
     showLegend: true,
@@ -59,28 +64,71 @@ const props = withDefaults(
 )
 
 const colorMode = useColorMode()
+const { activePalette } = useThemeEngine()
 const containerRef = ref<HTMLElement | null>(null)
 
-const palette = ['#ea580c', '#059669', '#2563eb', '#7c3aed', '#e11d48', '#0891b2']
+const palette = computed(() => {
+  const primary = activePalette.value?.accent || '#ea580c'
+  return [primary, '#f59e0b', '#059669', '#0ea5e9', '#8b5cf6', '#e11d48']
+})
 
 const isDark = computed(() => colorMode.value === 'dark')
 const gridColor = computed(() => (isDark.value ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'))
 const tickColor = computed(() => (isDark.value ? '#a1a1aa' : '#71717a'))
 
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '')
+  if (clean.length !== 6) return hex
+  const r = Number.parseInt(clean.slice(0, 2), 16)
+  const g = Number.parseInt(clean.slice(2, 4), 16)
+  const b = Number.parseInt(clean.slice(4, 6), 16)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
+function createVerticalGradient(
+  context: ScriptableContext<'line' | 'bar'>,
+  topColor: string,
+  bottomColor: string,
+) {
+  const { ctx, chartArea } = context.chart
+  if (!chartArea) return topColor
+  const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom)
+  gradient.addColorStop(0, topColor)
+  gradient.addColorStop(1, bottomColor)
+  return gradient
+}
+
 const chartData = computed<ChartData<'line' | 'bar' | 'doughnut' | 'pie'>>(() => {
   const isCircular = props.variant === 'donut' || props.variant === 'pie'
   const isArea = props.variant === 'area' || props.variant === 'sparkline'
+  const isBar = props.variant === 'bar'
+  const activeColors = palette.value
 
   return {
     labels: props.labels,
     datasets: props.datasets.map((ds, index) => {
-      const baseColor = ds.color ?? palette[index % palette.length] ?? '#2563eb'
+      const baseColor = ds.color ?? activeColors[index % activeColors.length] ?? '#ea580c'
       if (isCircular) {
         return {
           label: ds.label,
           data: ds.data,
-          backgroundColor: props.labels.map((_, i) => palette[i % palette.length] ?? baseColor),
+          backgroundColor: props.labels.map(
+            (_, i) => activeColors[i % activeColors.length] ?? baseColor,
+          ),
           borderWidth: 0,
+        }
+      }
+
+      if (isBar) {
+        return {
+          label: ds.label,
+          data: ds.data,
+          borderColor: baseColor,
+          backgroundColor: (ctx: ScriptableContext<'bar'>) =>
+            createVerticalGradient(ctx, hexToRgba(baseColor, 0.9), hexToRgba(baseColor, 0.38)),
+          borderWidth: 1,
+          borderRadius: 6,
+          borderSkipped: false,
         }
       }
 
@@ -88,13 +136,17 @@ const chartData = computed<ChartData<'line' | 'bar' | 'doughnut' | 'pie'>>(() =>
         label: ds.label,
         data: ds.data,
         borderColor: baseColor,
-        backgroundColor: isArea ? `${baseColor}24` : baseColor,
-        fill: isArea,
-        tension: 0.35,
-        borderWidth: props.variant === 'sparkline' ? 2 : 2,
+        backgroundColor: (ctx: ScriptableContext<'line'>) =>
+          createVerticalGradient(
+            ctx,
+            hexToRgba(baseColor, isArea ? 0.34 : 0.16),
+            hexToRgba(baseColor, 0.01),
+          ),
+        fill: isArea || props.variant === 'line',
+        tension: 0.38,
+        borderWidth: 2,
         pointRadius: props.variant === 'sparkline' ? 0 : 2.5,
         pointHoverRadius: 4,
-        borderRadius: props.variant === 'bar' ? 4 : 0,
       }
     }),
   }
@@ -219,28 +271,38 @@ function downloadSvg() {
 <template>
   <AppLoadingSkeleton v-if="loading" preset="chart" />
   <ClientOnly v-else>
-    <div ref="containerRef" class="space-y-2">
-      <div v-if="exportable && variant !== 'sparkline'" class="flex items-center justify-end gap-1">
-        <UButton
-          size="xs"
-          variant="ghost"
-          color="neutral"
-          icon="i-lucide-image"
-          aria-label="Download chart as PNG"
-          @click="downloadPng"
-        >
-          PNG
-        </UButton>
-        <UButton
-          size="xs"
-          variant="ghost"
-          color="neutral"
-          icon="i-lucide-file-code"
-          aria-label="Download chart as SVG"
-          @click="downloadSvg"
-        >
-          SVG
-        </UButton>
+    <div ref="containerRef" class="space-y-3">
+      <div
+        v-if="title || (exportable && variant !== 'sparkline')"
+        class="flex items-start justify-between gap-3"
+      >
+        <div v-if="title" class="min-w-0">
+          <h2 class="text-sm font-semibold text-(--fg-primary)">{{ title }}</h2>
+          <p v-if="subtitle" class="text-xs text-(--fg-muted)">{{ subtitle }}</p>
+        </div>
+        <div v-else />
+        <div v-if="exportable && variant !== 'sparkline'" class="flex shrink-0 items-center gap-1">
+          <UButton
+            size="xs"
+            variant="ghost"
+            color="neutral"
+            icon="i-lucide-image"
+            aria-label="Download chart as PNG"
+            @click="downloadPng"
+          >
+            PNG
+          </UButton>
+          <UButton
+            size="xs"
+            variant="ghost"
+            color="neutral"
+            icon="i-lucide-file-code"
+            aria-label="Download chart as SVG"
+            @click="downloadSvg"
+          >
+            SVG
+          </UButton>
+        </div>
       </div>
       <div class="relative w-full" :style="{ height: `${height}px` }">
         <Bar v-if="variant === 'bar'" :data="barData" :options="barOptions" />

@@ -82,27 +82,35 @@ function exportReport() {
     </AppPageHeader>
 
     <div class="grid gap-6 lg:grid-cols-2">
-      <section class="rounded-xl border border-(--border-default) bg-(--bg-surface) p-5">
-        <h2 class="mb-4 text-sm font-semibold text-(--fg-primary)">Growth Trend</h2>
+      <section
+        class="rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-5"
+      >
         <AppChart
           variant="line"
+          title="Growth Trend"
+          subtitle="Current vs previous period"
+          export-filename="growth-trend"
           :labels="stats?.userGrowth.labels ?? []"
           :datasets="[
-            { label: 'Current', data: stats?.userGrowth.current ?? [], color: '#2563eb' },
-            { label: 'Previous', data: stats?.userGrowth.previous ?? [], color: '#64748b' },
+            { label: 'Current', data: stats?.userGrowth.current ?? [] },
+            { label: 'Previous', data: stats?.userGrowth.previous ?? [], color: '#94a3b8' },
           ]"
           :loading="pending"
         />
       </section>
 
-      <section class="rounded-xl border border-(--border-default) bg-(--bg-surface) p-5">
-        <h2 class="mb-4 text-sm font-semibold text-(--fg-primary)">Traffic &amp; Audit Volume</h2>
+      <section
+        class="rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-5"
+      >
         <AppChart
           variant="bar"
+          title="Traffic & Audit Volume"
+          subtitle="Logins and audit events"
+          export-filename="traffic-audit-volume"
           :labels="stats?.activityTraffic.labels ?? []"
           :datasets="[
-            { label: 'Logins', data: stats?.activityTraffic.logins ?? [], color: '#059669' },
-            { label: 'Audits', data: stats?.activityTraffic.auditEvents ?? [], color: '#7c3aed' },
+            { label: 'Logins', data: stats?.activityTraffic.logins ?? [] },
+            { label: 'Audits', data: stats?.activityTraffic.auditEvents ?? [], color: '#0ea5e9' },
           ]"
           :loading="pending"
         />

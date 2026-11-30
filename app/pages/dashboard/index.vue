@@ -165,34 +165,30 @@ const displayName = computed(
       <!-- Charts Row -->
       <div class="grid gap-6 lg:grid-cols-12">
         <section
-          class="rounded-xl border border-(--border-default) bg-(--bg-surface) p-5 lg:col-span-7"
+          class="rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-5 lg:col-span-7"
         >
-          <div class="mb-4 flex items-center justify-between">
-            <div>
-              <h2 class="text-sm font-semibold text-(--fg-primary)">User Growth</h2>
-              <p class="text-xs text-(--fg-muted)">Current vs previous period</p>
-            </div>
-          </div>
           <AppChart
             variant="area"
+            title="User Growth"
+            subtitle="Current vs previous period"
+            export-filename="user-growth"
             :labels="stats?.userGrowth.labels ?? []"
             :datasets="[
-              { label: 'Current', data: stats?.userGrowth.current ?? [], color: '#2563eb' },
-              { label: 'Previous', data: stats?.userGrowth.previous ?? [], color: '#64748b' },
+              { label: 'Current', data: stats?.userGrowth.current ?? [] },
+              { label: 'Previous', data: stats?.userGrowth.previous ?? [], color: '#94a3b8' },
             ]"
             :loading="pending"
           />
         </section>
 
         <section
-          class="rounded-xl border border-(--border-default) bg-(--bg-surface) p-5 lg:col-span-5"
+          class="rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-5 lg:col-span-5"
         >
-          <div class="mb-4">
-            <h2 class="text-sm font-semibold text-(--fg-primary)">Status Breakdown</h2>
-            <p class="text-xs text-(--fg-muted)">User accounts by status</p>
-          </div>
           <AppChart
             variant="donut"
+            title="Status Breakdown"
+            subtitle="User accounts by status"
+            export-filename="status-breakdown"
             :labels="stats?.statusBreakdown.labels ?? []"
             :datasets="[{ label: 'Users', data: stats?.statusBreakdown.data ?? [] }]"
             :loading="pending"
@@ -203,21 +199,20 @@ const displayName = computed(
       <!-- Activity & Geo Map Row -->
       <div class="grid gap-6 lg:grid-cols-12">
         <section
-          class="rounded-xl border border-(--border-default) bg-(--bg-surface) p-5 lg:col-span-5"
+          class="rounded-xl border border-(--border-default) bg-gradient-to-br from-(--bg-surface) to-(--bg-elevated)/70 p-5 lg:col-span-5"
         >
-          <div class="mb-4">
-            <h2 class="text-sm font-semibold text-(--fg-primary)">Activity &amp; Traffic</h2>
-            <p class="text-xs text-(--fg-muted)">Logins and audit trail volume</p>
-          </div>
           <AppChart
             variant="bar"
+            title="Activity & Traffic"
+            subtitle="Logins and audit trail volume"
+            export-filename="activity-traffic"
             :labels="stats?.activityTraffic.labels ?? []"
             :datasets="[
-              { label: 'Logins', data: stats?.activityTraffic.logins ?? [], color: '#059669' },
+              { label: 'Logins', data: stats?.activityTraffic.logins ?? [] },
               {
                 label: 'Audit Events',
                 data: stats?.activityTraffic.auditEvents ?? [],
-                color: '#7c3aed',
+                color: '#0ea5e9',
               },
             ]"
             :loading="pending"
