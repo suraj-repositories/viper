@@ -68,7 +68,7 @@ const { activePalette } = useThemeEngine()
 const containerRef = ref<HTMLElement | null>(null)
 
 const palette = computed(() => {
-  const primary = activePalette.value?.accent || '#ea580c'
+  const primary = activePalette.value?.hex || '#ea580c'
   return [primary, '#f59e0b', '#059669', '#0ea5e9', '#8b5cf6', '#e11d48']
 })
 

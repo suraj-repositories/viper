@@ -2,10 +2,11 @@
 const { syncFromServer } = useThemeEngine()
 const toast = useAppToast()
 const router = useRouter()
+const route = useRoute()
 
 const form = reactive({
-  identifier: '',
-  password: '',
+  identifier: 'user@gmail.com',
+  password: '123456789',
   rememberMe: false,
 })
 
@@ -39,7 +40,8 @@ async function onSubmit() {
     }
 
     toast.success({ title: 'Welcome back!' })
-    await router.push('/dashboard')
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
+    await router.push(redirect)
   } catch (err: unknown) {
     const fetchErr = err as { data?: { error?: { message?: string } } }
     errorMessage.value = fetchErr?.data?.error?.message || 'Unable to sign in. Please try again.'

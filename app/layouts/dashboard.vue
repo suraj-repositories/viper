@@ -29,11 +29,24 @@ const { data: notifRes, refresh: refreshNotifications } = useFetch<{
 })
 
 async function markNotificationRead(id: string) {
+  if (id.startsWith('demo-notif-')) {
+    const item = notifRes.value?.data?.items?.find((n) => n.id === id)
+    if (item) item.readAt = new Date().toISOString()
+    return
+  }
   await $fetch(`/api/notifications/${id}/read`, { method: 'PATCH' })
   await refreshNotifications()
 }
 
 async function markAllNotificationsRead() {
+  const hasOnlyDemo = notifRes.value?.data?.items?.every((n) => n.id.startsWith('demo-notif-'))
+  if (hasOnlyDemo && notifRes.value?.data?.items) {
+    const now = new Date().toISOString()
+    for (const item of notifRes.value.data.items) {
+      item.readAt = now
+    }
+    return
+  }
   await $fetch('/api/notifications/read-all', { method: 'POST' })
   await refreshNotifications()
 }

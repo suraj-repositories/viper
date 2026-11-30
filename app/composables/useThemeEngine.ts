@@ -12,6 +12,18 @@ import { useThemeStore, type ThemePreferencesState } from '~/stores/theme'
 
 const THEME_COOKIE_KEY = 'viper_theme_prefs'
 
+const NUXT_UI_PRIMARY_MAP: Record<string, string> = {
+  monochrome: 'neutral',
+  'ocean-blue': 'blue',
+  emerald: 'emerald',
+  orange: 'orange',
+  violet: 'violet',
+  rose: 'rose',
+  slate: 'slate',
+  indigo: 'indigo',
+  cyan: 'cyan',
+}
+
 function getContrastForeground(hex: string): string {
   const cleaned = hex.replace('#', '')
   if (cleaned.length !== 6) return '#ffffff'
@@ -81,6 +93,22 @@ export function useThemeEngine() {
     root.dataset.density = store.density
     root.dataset.sidebar = store.sidebarStyle
     root.dataset.neutral = store.neutral
+
+    const uiPrimary = NUXT_UI_PRIMARY_MAP[store.paletteId] ?? 'orange'
+    updateAppConfig({
+      ui: {
+        colors: {
+          primary: uiPrimary,
+          neutral: store.neutral,
+        },
+      },
+    })
+
+    if (store.customAccentHex) {
+      root.style.setProperty('--ui-primary', accentHex)
+    } else {
+      root.style.removeProperty('--ui-primary')
+    }
   }
 
   function setPalette(paletteId: string) {
@@ -169,6 +197,7 @@ export function useThemeEngine() {
 
   return {
     palettes: THEME_PALETTES,
+    activePalette: computed(() => store.activePalette),
     store,
     colorMode,
     setPalette,

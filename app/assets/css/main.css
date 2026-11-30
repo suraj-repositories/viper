@@ -63,7 +63,8 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     font-family: var(--font-sans);
     background-color: var(--bg-surface);
     color: var(--fg-primary);
@@ -114,4 +115,22 @@
 
 .sidebar-scroll::-webkit-scrollbar-thumb:hover {
   background-color: var(--fg-muted);
+}
+
+/* Theme Engine Sidebar & Density Variants */
+html[data-sidebar='tinted'] aside {
+  background-color: color-mix(in srgb, var(--accent) 6%, var(--bg-elevated));
+}
+
+html[data-sidebar='bordered'] aside {
+  border-right-width: 2px;
+  border-right-color: color-mix(in srgb, var(--accent) 40%, var(--border-default));
+}
+
+html[data-density='compact'] {
+  font-size: 14px;
+}
+
+html[data-density='spacious'] {
+  font-size: 16px;
 }

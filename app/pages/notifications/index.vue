@@ -27,17 +27,48 @@ const unreadCount = computed(() => data.value?.data.unreadCount ?? 0)
 const total = computed(() => data.value?.meta?.total ?? 0)
 
 async function markRead(id: string) {
+  if (id.startsWith('demo-notif-')) {
+    const item = data.value?.data.items.find((n) => n.id === id)
+    if (item && !item.readAt) {
+      item.readAt = new Date().toISOString()
+      if (data.value?.data) {
+        data.value.data.unreadCount = Math.max(0, data.value.data.unreadCount - 1)
+      }
+    }
+    return
+  }
   await $fetch(`/api/notifications/${id}/read`, { method: 'PATCH' })
   await refresh()
 }
 
 async function markAllRead() {
+  const hasOnlyDemo = data.value?.data.items.every((n) => n.id.startsWith('demo-notif-'))
+  if (hasOnlyDemo && data.value?.data) {
+    const now = new Date().toISOString()
+    for (const item of data.value.data.items) {
+      item.readAt = now
+    }
+    data.value.data.unreadCount = 0
+    toast.success({ title: 'All notifications marked read' })
+    return
+  }
   await $fetch('/api/notifications/read-all', { method: 'POST' })
   toast.success({ title: 'All notifications marked read' })
   await refresh()
 }
 
 async function deleteNotification(id: string) {
+  if (id.startsWith('demo-notif-') && data.value?.data) {
+    const idx = data.value.data.items.findIndex((n) => n.id === id)
+    if (idx !== -1) {
+      const [removed] = data.value.data.items.splice(idx, 1)
+      if (removed && !removed.readAt) {
+        data.value.data.unreadCount = Math.max(0, data.value.data.unreadCount - 1)
+      }
+    }
+    toast.success({ title: 'Notification deleted' })
+    return
+  }
   await $fetch(`/api/notifications/${id}`, { method: 'DELETE' })
   toast.success({ title: 'Notification deleted' })
   await refresh()

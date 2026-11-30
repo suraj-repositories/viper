@@ -4,19 +4,31 @@ export default defineAppConfig({
       primary: 'orange',
       neutral: 'neutral',
     },
-    dropdownMenu: {
+    input: {
       slots: {
+        base: 'py-3',
+      },
+    },
+    textarea: {
+      slots: {
+        base: 'py-3',
+      },
+    },
+    select: {
+      slots: {
+        base: 'py-3',
         item: 'text-xs py-1.5',
         label: 'text-[11px] py-1',
       },
     },
     selectMenu: {
       slots: {
+        base: 'py-3',
         item: 'text-xs py-1.5',
         label: 'text-[11px] py-1',
       },
     },
-    select: {
+    dropdownMenu: {
       slots: {
         item: 'text-xs py-1.5',
         label: 'text-[11px] py-1',
