@@ -5,7 +5,7 @@ if (!authStore.hydrated) {
   await authStore.fetchMe()
 }
 
-await navigateTo(authStore.isAuthenticated ? '/dashboard' : '/auth/login', { replace: true })
+await navigateTo(authStore.isAuthenticated ? '/dashboard' : '/landing', { replace: true })
 </script>
 
 <template>

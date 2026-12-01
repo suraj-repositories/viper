@@ -81,7 +81,7 @@ const systemResources = ref([
 const activityFeed = [
   {
     id: 1,
-    user: 'Shubham Kumar',
+    user: 'John doe',
     action: 'Deployed production release v2.4.0',
     time: '4m ago',
     icon: 'i-lucide-rocket',
@@ -118,7 +118,7 @@ const activityFeed = [
 ]
 
 const teamMembers = [
-  { name: 'Shubham Kumar', role: 'Lead Architect', status: 'online' as const },
+  { name: 'John doe', role: 'Lead Architect', status: 'online' as const },
   { name: 'Priya Nair', role: 'Product Designer', status: 'online' as const },
   { name: 'Aarav Mehta', role: 'Backend Engineer', status: 'away' as const },
   { name: 'Neha Verma', role: 'QA Lead', status: 'online' as const },

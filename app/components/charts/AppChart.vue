@@ -9,13 +9,14 @@ import {
   LinearScale,
   LineElement,
   PointElement,
+  ScatterController,
   Title,
   Tooltip,
   type ChartData,
   type ChartOptions,
   type ScriptableContext,
 } from 'chart.js'
-import { Bar, Doughnut, Line, Pie } from 'vue-chartjs'
+import { Bar, Doughnut, Line, Pie, Scatter } from 'vue-chartjs'
 
 ChartJS.register(
   CategoryScale,
@@ -24,13 +25,14 @@ ChartJS.register(
   LineElement,
   BarElement,
   ArcElement,
+  ScatterController,
   Title,
   Tooltip,
   Legend,
   Filler,
 )
 
-export type ChartVariant = 'line' | 'area' | 'bar' | 'donut' | 'pie' | 'sparkline'
+export type ChartVariant = 'line' | 'area' | 'bar' | 'donut' | 'pie' | 'sparkline' | 'scatter'
 
 export interface ChartDatasetInput {
   label: string
@@ -100,11 +102,30 @@ function createVerticalGradient(
   return gradient
 }
 
-const chartData = computed<ChartData<'line' | 'bar' | 'doughnut' | 'pie'>>(() => {
+const chartData = computed<ChartData<'line' | 'bar' | 'doughnut' | 'pie' | 'scatter'>>(() => {
   const isCircular = props.variant === 'donut' || props.variant === 'pie'
   const isArea = props.variant === 'area' || props.variant === 'sparkline'
   const isBar = props.variant === 'bar'
+  const isScatter = props.variant === 'scatter'
   const activeColors = palette.value
+
+  if (isScatter) {
+    return {
+      datasets: props.datasets.map((ds, index) => {
+        const baseColor = ds.color ?? activeColors[index % activeColors.length] ?? '#ea580c'
+        return {
+          label: ds.label,
+          data: ds.data as unknown as { x: number; y: number }[],
+          backgroundColor: hexToRgba(baseColor, 0.7),
+          borderColor: baseColor,
+          borderWidth: 1.5,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointStyle: 'circle' as const,
+        }
+      }),
+    } as ChartData<'scatter'>
+  }
 
   return {
     labels: props.labels,

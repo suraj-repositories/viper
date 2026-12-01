@@ -219,17 +219,19 @@ onBeforeUnmount(() => {
       class="fixed inset-y-0 left-0 z-30 hidden shrink-0 flex-col border-r border-(--border-default) bg-(--bg-elevated) transition-all duration-200 lg:flex"
       :class="isIconsOnly ? 'w-16' : 'w-64'"
     >
-      <!-- Workspace Selector -->
       <div class="flex h-14 items-center justify-between border-b border-(--border-default) px-3">
-        <NuxtLink to="/dashboard" class="flex items-center gap-2.5 overflow-hidden">
-          <div
-            class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-(--border-default) bg-(--bg-surface)"
-          >
-            <img src="/favicon.svg" alt="Viper" class="size-5 shrink-0" />
+        <NuxtLink to="/dashboard" class="flex items-center gap-3 overflow-hidden">
+          <img src="/favicon.svg" alt="DropX" class="size-8 shrink-0 object-contain" />
+
+          <div v-if="!isIconsOnly" class="flex flex-col leading-tight">
+            <span class="truncate text-sm font-bold text-slate-900 dark:text-white">
+              {{ viperConfig.app.name }} Admin
+            </span>
+
+            <span class="text-[9px] font-bold tracking-wider text-slate-500 uppercase">
+              by ORANBYTE
+            </span>
           </div>
-          <span v-if="!isIconsOnly" class="truncate text-sm font-semibold">
-            {{ viperConfig.app.name }}
-          </span>
         </NuxtLink>
 
         <UButton
