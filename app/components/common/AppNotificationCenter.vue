@@ -4,6 +4,11 @@ export interface NotificationItem {
   title: string
   message: string
   type?: 'info' | 'success' | 'warning' | 'error' | 'security'
+  user?: {
+    id: string
+    name: string
+    avatar?: string | null
+  } | null
   link?: string | null
   readAt?: string | Date | null
   createdAt: string | Date
@@ -47,7 +52,7 @@ const unreadCount = computed(() => props.notifications.filter((n) => !n.readAt).
     </UChip>
 
     <template #content>
-      <div class="w-80 divide-y divide-(--border-default)">
+      <div class="w-90 divide-y divide-(--border-default)">
         <div class="flex items-center justify-between px-4 py-3">
           <span class="text-sm font-semibold text-(--fg-primary)">Notifications</span>
           <UButton v-if="unreadCount > 0" variant="link" size="xs" @click="emit('markAllRead')">
@@ -71,30 +76,60 @@ const unreadCount = computed(() => props.notifications.filter((n) => !n.readAt).
             <li
               v-for="item in notifications"
               :key="item.id"
-              class="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-(--bg-elevated)"
-              :class="{ 'bg-(--bg-subtle)/50': !item.readAt }"
+              class="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-(--bg-elevated)"
+              :class="{ 'bg-primary/3': !item.readAt }"
             >
-              <span
-                class="mt-1.5 size-2 shrink-0 rounded-full"
-                :class="item.readAt ? 'bg-transparent' : 'bg-primary'"
-              />
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-xs font-medium text-(--fg-primary)">
+              <!-- Notification avatar or icon -->
+              <div
+                class="relative flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors"
+                :class="
+                  item.readAt
+                    ? 'border-(--border-default) bg-(--bg-elevated) text-(--fg-muted)'
+                    : 'border-primary/15 bg-primary/10 text-primary'
+                "
+              >
+                <UAvatar
+                  v-if="item.user"
+                  :src="item.user.avatar || undefined"
+                  :alt="item.user.name"
+                  class="size-full rounded-lg"
+                />
+
+                <UIcon v-else name="i-lucide-bell" class="size-4" />
+
+                <!-- Unread indicator -->
+                <span
+                  v-if="!item.readAt"
+                  class="absolute -end-0.5 -top-0.5 size-2.5 rounded-full border-2 border-(--bg-surface) bg-primary"
+                />
+              </div>
+
+              <!-- Notification content -->
+              <div class="min-w-0 flex-1 space-y-1">
+                <p
+                  class="truncate text-xs text-(--fg-primary)"
+                  :class="item.readAt ? 'font-medium' : 'font-semibold'"
+                >
                   {{ item.title }}
                 </p>
-                <p class="mt-0.5 line-clamp-2 text-xs text-(--fg-muted)">
+
+                <p class="line-clamp-2 text-xs leading-relaxed text-(--fg-muted)">
                   {{ item.message }}
                 </p>
               </div>
-              <UButton
-                v-if="!item.readAt"
-                variant="ghost"
-                color="neutral"
-                size="xs"
-                icon="i-lucide-check"
-                aria-label="Mark notification as read"
-                @click="emit('markRead', item.id)"
-              />
+
+              <!-- Notification action -->
+              <UTooltip v-if="!item.readAt" text="Mark as read">
+                <UButton
+                  variant="ghost"
+                  color="neutral"
+                  size="xs"
+                  icon="i-lucide-check"
+                  aria-label="Mark notification as read"
+                  class="shrink-0"
+                  @click="emit('markRead', item.id)"
+                />
+              </UTooltip>
             </li>
           </ul>
         </div>

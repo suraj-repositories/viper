@@ -22,6 +22,11 @@ const DUMMY_NOTIFICATIONS = [
     title: 'Production deployment succeeded',
     message: 'Viper v2.4.0 is now live across all edge regions with zero downtime.',
     type: 'success',
+    user: {
+      id: 1,
+      name: 'john doe',
+      avatar: '/avatars/owl.png',
+    },
     link: '/dashboard',
     readAt: null,
     createdAt: new Date(Date.now() - 8 * 60 * 1000).toISOString(),
@@ -40,6 +45,11 @@ const DUMMY_NOTIFICATIONS = [
     title: 'API rate quota at 84%',
     message: 'Workspace traffic is approaching the daily 1M request threshold.',
     type: 'warning',
+    user: {
+      id: 1,
+      name: 'John doe',
+      avatar: null,
+    },
     link: '/dashboard/analytics',
     readAt: null,
     createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),

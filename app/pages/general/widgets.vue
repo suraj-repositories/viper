@@ -37,38 +37,6 @@ const metrics = [
     icon: 'i-lucide-shield-alert',
     sparkline: [6, 5, 4, 4, 3, 2],
   },
-  {
-    title: 'Conversion Rate',
-    value: '4.82%',
-    trend: '+0.6%',
-    trendDirection: 'up' as const,
-    icon: 'i-lucide-trending-up',
-    sparkline: [3.9, 4.1, 4.3, 4.5, 4.7, 4.82],
-  },
-  {
-    title: 'Daily Active Users',
-    value: '8,430',
-    trend: '+11.8%',
-    trendDirection: 'up' as const,
-    icon: 'i-lucide-users',
-    sparkline: [7100, 7400, 7650, 7900, 8150, 8430],
-  },
-  {
-    title: 'API Requests / Min',
-    value: '24.6k',
-    trend: '+5.3%',
-    trendDirection: 'up' as const,
-    icon: 'i-lucide-activity',
-    sparkline: [21, 22, 21.5, 23, 24, 24.6],
-  },
-  {
-    title: 'Error Rate',
-    value: '0.08%',
-    trend: '-0.03%',
-    trendDirection: 'up' as const,
-    icon: 'i-lucide-alert-circle',
-    sparkline: [0.14, 0.13, 0.11, 0.1, 0.09, 0.08],
-  },
 ]
 
 const systemResources = ref([
