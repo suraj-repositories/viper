@@ -9,11 +9,13 @@ const props = withDefaults(
   defineProps<{
     items?: BreadcrumbItem[]
     homeIcon?: string
+    homeIconClass?: string
     showHome?: boolean
   }>(),
   {
     items: undefined,
     homeIcon: 'i-lucide-home',
+    homeIconClass: 'size-4.5',
     showHome: true,
   },
 )
@@ -53,5 +55,14 @@ const resolvedItems = computed<BreadcrumbItem[]>(() => {
 </script>
 
 <template>
-  <UBreadcrumb :items="resolvedItems" aria-label="Breadcrumb navigation" />
+  <UBreadcrumb :items="resolvedItems" aria-label="Breadcrumb navigation">
+    <template #item-leading="{ item, index }">
+      <UIcon
+        v-if="item.icon"
+        :name="item.icon"
+        :class="index === 0 ? props.homeIconClass : 'size-4'"
+        class="shrink-0"
+      />
+    </template>
+  </UBreadcrumb>
 </template>

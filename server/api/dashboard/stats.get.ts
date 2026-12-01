@@ -61,7 +61,7 @@ export default defineSafeEventHandler(async (event) => {
           username: 'alice',
           status: 'active',
           fullName: 'Alice Johnson',
-          avatarUrl: null,
+          avatarUrl: 'avatars/bear.png',
           createdAt: new Date().toISOString(),
         },
         {
@@ -79,7 +79,7 @@ export default defineSafeEventHandler(async (event) => {
           username: 'charlie',
           status: 'active',
           fullName: 'Charlie Brown',
-          avatarUrl: null,
+          avatarUrl: 'avatars/fox.png',
           createdAt: new Date(Date.now() - 2 * 3600_000).toISOString(),
         },
         {
@@ -88,7 +88,7 @@ export default defineSafeEventHandler(async (event) => {
           username: 'diana',
           status: 'inactive',
           fullName: 'Diana Prince',
-          avatarUrl: null,
+          avatarUrl: 'avatars/tiger.png',
           createdAt: new Date(Date.now() - 5 * 3600_000).toISOString(),
         },
         {
@@ -115,7 +115,7 @@ export default defineSafeEventHandler(async (event) => {
           username: 'george',
           status: 'active',
           fullName: 'George Miller',
-          avatarUrl: null,
+          avatarUrl: 'avatars/dog.png',
           createdAt: new Date(Date.now() - 48 * 3600_000).toISOString(),
         },
       ],

@@ -12,6 +12,7 @@ interface ContactItem {
   role: string
   company: string
   location: string
+  avatarUrl: string | null
   status: 'online' | 'away' | 'offline'
 }
 
@@ -30,6 +31,7 @@ const contacts = ref<ContactItem[]>([
     company: 'Viper Systems',
     location: 'San Francisco, CA',
     status: 'online',
+    avatarUrl: null,
   },
   {
     id: 'c-2',
@@ -40,6 +42,7 @@ const contacts = ref<ContactItem[]>([
     company: 'CloudForge',
     location: 'New York, NY',
     status: 'online',
+    avatarUrl: null,
   },
   {
     id: 'c-3',
@@ -50,6 +53,7 @@ const contacts = ref<ContactItem[]>([
     company: 'Viper Systems',
     location: 'London, UK',
     status: 'away',
+    avatarUrl: '/avatars/frog.png',
   },
   {
     id: 'c-4',
@@ -60,6 +64,40 @@ const contacts = ref<ContactItem[]>([
     company: 'PixelCraft',
     location: 'Bengaluru, IN',
     status: 'offline',
+    avatarUrl: null,
+  },
+  {
+    id: 'c-5',
+    name: 'Clara Chen',
+    email: 'clara@viper.dev',
+    phone: '+44 20 7946 0182',
+    role: 'Security Engineer',
+    company: 'Viper Systems',
+    location: 'London, UK',
+    status: 'away',
+    avatarUrl: '/avatars/cat.png',
+  },
+  {
+    id: 'c-6',
+    name: 'David Patel',
+    email: 'david@viper.dev',
+    phone: '+91 80 5550 1420',
+    role: 'Frontend Architect',
+    company: 'PixelCraft',
+    location: 'Bengaluru, IN',
+    status: 'offline',
+    avatarUrl: '/avatars/bunny.png',
+  },
+  {
+    id: 'c-7',
+    name: 'David Patel',
+    email: 'david@viper.dev',
+    phone: '+91 80 5550 1420',
+    role: 'Frontend Architect',
+    company: 'PixelCraft',
+    location: 'Bengaluru, IN',
+    status: 'offline',
+    avatarUrl: '/avatars/owl.png',
   },
 ])
 
@@ -105,7 +143,12 @@ function openDetail(contact: ContactItem) {
         class="flex flex-col justify-between gap-4 rounded-xl border border-(--border-default) bg-(--bg-surface)"
       >
         <div class="flex items-start gap-3 px-3 pt-4">
-          <AppAvatar :name="contact.name" size="md" :status="contact.status" />
+          <AppAvatar
+            :src="contact.avatarUrl"
+            :name="contact.name"
+            size="md"
+            :status="contact.status"
+          />
           <div class="min-w-0">
             <p class="truncate text-sm font-semibold">{{ contact.name }}</p>
             <p class="truncate text-xs text-(--fg-muted)">{{ contact.role }}</p>
@@ -142,7 +185,12 @@ function openDetail(contact: ContactItem) {
     >
       <div v-if="selectedContact" class="space-y-4 text-sm">
         <div class="flex items-center gap-3">
-          <AppAvatar :name="selectedContact.name" size="lg" :status="selectedContact.status" />
+          <AppAvatar
+            :src="selectedContact.avatarUrl"
+            :name="selectedContact.name"
+            size="lg"
+            :status="selectedContact.status"
+          />
           <div>
             <p class="font-semibold">{{ selectedContact.name }}</p>
             <p class="text-xs text-(--fg-muted)">

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { nullable } from 'zod'
+
 interface WorkExperienceItem {
   id: string
   role: string
@@ -23,6 +25,7 @@ interface FriendItem {
   status: 'online' | 'away' | 'offline'
   mutual: number
   connected: boolean
+  avatarUrl: string | null
 }
 
 interface ProfileExtensions {
@@ -77,6 +80,7 @@ const DEFAULT_EXTENSIONS: ProfileExtensions = {
       status: 'online',
       mutual: 12,
       connected: true,
+      avatarUrl: '/avatars/frog.png',
     },
     {
       id: 'fr-2',
@@ -86,6 +90,7 @@ const DEFAULT_EXTENSIONS: ProfileExtensions = {
       status: 'online',
       mutual: 8,
       connected: true,
+      avatarUrl: null,
     },
     {
       id: 'fr-3',
@@ -95,6 +100,7 @@ const DEFAULT_EXTENSIONS: ProfileExtensions = {
       status: 'away',
       mutual: 5,
       connected: true,
+      avatarUrl: '/avatars/dino.png',
     },
     {
       id: 'fr-4',
@@ -104,6 +110,7 @@ const DEFAULT_EXTENSIONS: ProfileExtensions = {
       status: 'offline',
       mutual: 14,
       connected: true,
+      avatarUrl: '/avatars/tiger.png',
     },
     {
       id: 'fr-5',
@@ -113,6 +120,7 @@ const DEFAULT_EXTENSIONS: ProfileExtensions = {
       status: 'online',
       mutual: 3,
       connected: false,
+      avatarUrl: '/avatars/koala.png',
     },
     {
       id: 'fr-6',
@@ -122,10 +130,10 @@ const DEFAULT_EXTENSIONS: ProfileExtensions = {
       status: 'away',
       mutual: 9,
       connected: true,
+      avatarUrl: null,
     },
   ],
 }
-
 const authStore = useAuthStore()
 const toast = useAppToast()
 
@@ -190,6 +198,8 @@ const filteredFriends = computed(() => {
   )
 })
 
+console.log(filteredFriends)
+
 const timezoneOptions = [
   { label: 'UTC', value: 'UTC' },
   { label: 'America/New_York', value: 'America/New_York' },
@@ -206,6 +216,19 @@ const languageOptions = [
   { label: 'German (de)', value: 'de' },
 ]
 
+function normalizeAvatarUrl(url: string | null | undefined): string | null {
+  if (!url) return null
+  if (
+    url.startsWith('http://') ||
+    url.startsWith('https://') ||
+    url.startsWith('data:') ||
+    url.startsWith('/')
+  ) {
+    return url
+  }
+  return `/${url}`
+}
+
 function persistExtensions() {
   if (import.meta.server) return
   try {
@@ -220,9 +243,14 @@ onMounted(() => {
     const raw = localStorage.getItem(storageKey.value)
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<ProfileExtensions>
+      const mergedFriends = (parsed.friends ?? DEFAULT_EXTENSIONS.friends).map((f) => ({
+        ...f,
+        avatarUrl: normalizeAvatarUrl(f.avatarUrl),
+      }))
       Object.assign(extensions, {
         ...DEFAULT_EXTENSIONS,
         ...parsed,
+        friends: mergedFriends,
       })
       skillsInput.value = extensions.skills.join(', ')
     }
@@ -722,7 +750,12 @@ function toggleFriendConnection(friend: FriendItem) {
         >
           <div class="flex items-start justify-between gap-3 px-3 pt-3">
             <div class="flex min-w-0 items-start gap-3">
-              <AppAvatar :name="friend.name" size="md" :status="friend.status" />
+              <AppAvatar
+                :src="friend.avatarUrl"
+                :name="friend.name"
+                size="md"
+                :status="friend.status"
+              />
               <div class="min-w-0 flex-1 space-y-0.5">
                 <p class="truncate text-sm font-semibold text-(--fg-primary)">{{ friend.name }}</p>
                 <p class="truncate text-xs text-(--fg-secondary)">{{ friend.title }}</p>

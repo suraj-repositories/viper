@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+
 definePageMeta({
   layout: 'dashboard',
   middleware: 'auth',
@@ -6,6 +8,11 @@ definePageMeta({
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug || 'accordions'))
+
+const videoAspect = ref<'aspect-video' | 'aspect-[4/3]' | 'aspect-square'>('aspect-video')
+const youtubeId = ref('gtwGLTDfUzA')
+
+const embedUrl = computed(() => `https://www.youtube.com/embed/${youtubeId.value}?rel=0`)
 
 const componentMeta: Record<string, { title: string; subtitle: string }> = {
   accordions: {
@@ -284,9 +291,6 @@ const dropdownItems = [
     },
   ],
 ]
-
-// Embed video state
-const videoAspect = ref<'aspect-video' | 'aspect-[4/3]' | 'aspect-square'>('aspect-video')
 
 // Images state
 const imageErrored = ref(false)
@@ -910,38 +914,48 @@ const activeTab = ref<'overview' | 'members' | 'settings'>('overview')
             :variant="videoAspect === 'aspect-video' ? 'solid' : 'outline'"
             color="neutral"
             @click="videoAspect = 'aspect-video'"
-            >16:9</UButton
           >
+            16:9
+          </UButton>
           <UButton
             size="xs"
             :variant="videoAspect === 'aspect-[4/3]' ? 'solid' : 'outline'"
             color="neutral"
             @click="videoAspect = 'aspect-[4/3]'"
-            >4:3</UButton
           >
+            4:3
+          </UButton>
           <UButton
             size="xs"
             :variant="videoAspect === 'aspect-square' ? 'solid' : 'outline'"
             color="neutral"
             @click="videoAspect = 'aspect-square'"
-            >1:1</UButton
           >
+            1:1
+          </UButton>
         </div>
       </div>
+
       <div
         class="mx-auto max-w-xl overflow-hidden rounded-xl border border-(--border-default) bg-black"
         :class="videoAspect"
       >
-        <div
-          class="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-neutral-900 to-neutral-800 text-white"
-        >
-          <div
-            class="flex size-14 items-center justify-center rounded-full bg-primary text-white shadow-lg"
-          >
-            <UIcon name="i-lucide-play" class="size-6 translate-x-0.5" />
-          </div>
-          <p class="text-xs text-neutral-300">Responsive Video Container ({{ videoAspect }})</p>
-        </div>
+        <iframe
+          :src="embedUrl"
+          title="YouTube video player"
+          class="h-full w-full border-0"
+          allow="
+            accelerometer;
+            autoplay;
+            clipboard-write;
+            encrypted-media;
+            gyroscope;
+            picture-in-picture;
+            web-share;
+          "
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        />
       </div>
     </div>
 
